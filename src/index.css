@@ -1,0 +1,83 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: light dark;
+  }
+
+  body {
+    @apply bg-[#F7F7F5] text-[#0B0B0F] antialiased selection:bg-[#0B0B0F] selection:text-white dark:bg-[#09090B] dark:text-[#F4F4F5] dark:selection:bg-[#FFFFFF] dark:selection:text-[#09090B];
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01", "ss02";
+    letter-spacing: -0.015em;
+  }
+}
+
+/* Fluid Typography Utilities */
+.heading-display {
+  font-size: clamp(2.5rem, 6vw + 1rem, 5.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+
+.heading-section {
+  font-size: clamp(2rem, 4vw + 0.5rem, 3.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.heading-sub {
+  font-size: clamp(1.25rem, 2vw + 0.25rem, 1.85rem);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D8D8D3;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #A9A9A2;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #27272A;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #3F3F46;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Accessibility: Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
