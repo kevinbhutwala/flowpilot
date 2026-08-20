@@ -1,7 +1,14 @@
 # FlowPilot — AI Business Operations & Lead Recovery SaaS
 
+[![CI Status](https://github.com/kevinbhutwala/flowpilot/actions/workflows/ci.yml/badge.svg)](https://github.com/kevinbhutwala/flowpilot/actions)
+[![Vercel Deployment](https://img.shields.io/badge/Vercel-Live%20Demo-black?logo=vercel)](https://flowpilot-seven-theta.vercel.app)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+
 > **Turn missed leads into booked customers.**  
 > An AI employee sitting on top of customer operations for dental clinics and high-intent appointment-based SMBs.
+
+🌐 **Live Demo Application**: [https://flowpilot-seven-theta.vercel.app](https://flowpilot-seven-theta.vercel.app)  
+📁 **Repository**: [https://github.com/kevinbhutwala/flowpilot](https://github.com/kevinbhutwala/flowpilot)
 
 ---
 
