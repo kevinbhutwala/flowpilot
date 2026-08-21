@@ -18,11 +18,9 @@ export function IndustryExplorePage() {
 
   useEffect(() => {
     if (industryId) {
-      const match = ALL_INDUSTRIES.find((ind) => ind.id === industryId);
-      if (match) {
-        setIndustry(match.id);
-        enableDemoMode();
-      }
+      const match = getIndustryConfig(industryId);
+      setIndustry(match.id);
+      enableDemoMode();
     }
   }, [industryId]);
 

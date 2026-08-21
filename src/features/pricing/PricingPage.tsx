@@ -57,7 +57,7 @@ export function PricingPage() {
           Invest in growth. Eliminate missed revenue.
         </h1>
         <p className="mt-4 text-sm sm:text-base text-[#6B6B73] dark:text-[#A1A1AA] max-w-2xl mx-auto">
-          Start with a 14-day free trial on any plan. Recover just one single root canal or aligner consultation and FlowPilot pays for itself for an entire year.
+          Start with a 14-day free trial on any plan. Recover just one single high-ticket customer booking and FlowPilot pays for itself for an entire year.
         </p>
 
         {/* Monthly / Yearly Toggle */}

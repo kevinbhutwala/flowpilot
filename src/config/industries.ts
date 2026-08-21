@@ -1304,7 +1304,56 @@ export const ALL_INDUSTRIES: IndustryConfig[] = [
 
 export const DEFAULT_INDUSTRY = ALL_INDUSTRIES[0];
 
-export function getIndustryConfig(industryId: string): IndustryConfig {
-  const found = ALL_INDUSTRIES.find((ind) => ind.id === industryId);
-  return found || DEFAULT_INDUSTRY;
+const INDUSTRY_ALIASES: Record<string, string> = {
+  dental: "dental-clinics",
+  "dental-clinic": "dental-clinics",
+  clinic: "other-clinics",
+  clinics: "other-clinics",
+  "other-clinic": "other-clinics",
+  salon: "salons-beauty",
+  salons: "salons-beauty",
+  beauty: "salons-beauty",
+  gym: "gyms-fitness",
+  gyms: "gyms-fitness",
+  fitness: "gyms-fitness",
+  realestate: "real-estate",
+  "real-estates": "real-estate",
+  realty: "real-estate",
+  car: "car-dealerships",
+  cars: "car-dealerships",
+  dealership: "car-dealerships",
+  dealerships: "car-dealerships",
+  photo: "photographers",
+  photography: "photographers",
+  photographer: "photographers",
+  coaching: "coaching-institutes",
+  institute: "coaching-institutes",
+  institutes: "coaching-institutes",
+  hotel: "hotels-hospitality",
+  hotels: "hotels-hospitality",
+  hospitality: "hotels-hospitality",
+  resort: "hotels-hospitality",
+  homeservices: "home-services",
+  "home-service": "home-services",
+  "e-commerce": "ecommerce",
+  ecom: "ecommerce",
+  shop: "ecommerce",
+  agency: "agencies",
+  marketing: "agencies",
+};
+
+export function getIndustryConfig(industryId?: string): IndustryConfig {
+  if (!industryId) return DEFAULT_INDUSTRY;
+  const clean = industryId.toLowerCase().trim();
+  const directMatch = ALL_INDUSTRIES.find((ind) => ind.id === clean);
+  if (directMatch) return directMatch;
+
+  const aliasedId = INDUSTRY_ALIASES[clean];
+  if (aliasedId) {
+    const aliasMatch = ALL_INDUSTRIES.find((ind) => ind.id === aliasedId);
+    if (aliasMatch) return aliasMatch;
+  }
+
+  return DEFAULT_INDUSTRY;
 }
+

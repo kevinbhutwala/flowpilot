@@ -1,5 +1,5 @@
-import React from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import React from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   Inbox,
@@ -17,12 +17,14 @@ import {
   Command,
   Sun,
   Moon,
-} from 'lucide-react';
-import { useAuthStore } from '@/stores/useAuthStore';
-import { useDataStore } from '@/stores/useDataStore';
-import { useThemeStore } from '@/stores/useThemeStore';
-import { useCommandPalette } from '@/components/common/CommandPalette';
-import { cn } from '@/lib/utils';
+  ShieldCheck,
+} from "lucide-react";
+import { useAuthStore } from "@/stores/useAuthStore";
+import { useDataStore } from "@/stores/useDataStore";
+import { useThemeStore } from "@/stores/useThemeStore";
+import { useCommandPalette } from "@/components/common/CommandPalette";
+import { IndustryIcon } from "@/components/common/IndustryIcon";
+import { cn } from "@/lib/utils";
 
 interface SidebarProps {
   onCloseMobile?: () => void;
@@ -30,33 +32,35 @@ interface SidebarProps {
 
 export function Sidebar({ onCloseMobile }: SidebarProps) {
   const { user, currentRole, logout } = useAuthStore();
-  const { organization, followups, conversations, leads } = useDataStore();
+  const { industry, organization, followups, conversations, leads } = useDataStore();
   const { isDark, toggleTheme } = useThemeStore();
   const { setOpen: setOpenCommandPalette } = useCommandPalette();
   const navigate = useNavigate();
 
+  const terminology = industry.terminology;
   const unreadConversations = conversations.reduce((acc, c) => acc + (c.unread_count || 0), 0);
-  const pendingFollowups = followups.filter((f) => f.status === 'pending' || f.status === 'overdue').length;
-  const hotLeadsCount = leads.filter((l) => l.score >= 80 && l.status !== 'converted' && l.status !== 'lost').length;
+  const pendingFollowups = followups.filter((f) => f.status === "pending" || f.status === "overdue").length;
+  const hotLeadsCount = leads.filter((l) => l.score >= 80 && l.status !== "converted" && l.status !== "lost").length;
 
   const coreNavItems = [
-    { label: 'Overview', to: '/app/dashboard', icon: LayoutDashboard },
-    { label: 'Inbox', to: '/app/inbox', icon: Inbox, badge: unreadConversations > 0 ? unreadConversations : undefined },
-    { label: 'Leads', to: '/app/leads', icon: Flame, badge: hotLeadsCount > 0 ? hotLeadsCount : undefined },
-    { label: 'Customers', to: '/app/customers', icon: Users },
-    { label: 'Follow-ups', to: '/app/followups', icon: Clock, badge: pendingFollowups > 0 ? pendingFollowups : undefined },
-    { label: 'Appointments', to: '/app/appointments', icon: Calendar },
-    { label: 'Analytics', to: '/app/analytics', icon: BarChart3 },
+    { label: "Overview", to: "/app/dashboard", icon: LayoutDashboard },
+    { label: "Inbox", to: "/app/inbox", icon: Inbox, badge: unreadConversations > 0 ? unreadConversations : undefined },
+    { label: "Leads", to: "/app/leads", icon: Flame, badge: hotLeadsCount > 0 ? hotLeadsCount : undefined },
+    { label: terminology.customers, to: "/app/customers", icon: Users },
+    { label: "Follow-ups", to: "/app/followups", icon: Clock, badge: pendingFollowups > 0 ? pendingFollowups : undefined },
+    { label: terminology.appointments, to: "/app/appointments", icon: Calendar },
+    { label: "Analytics", to: "/app/analytics", icon: BarChart3 },
   ];
 
   const automationItems = [
-    { label: 'Voice Receptionist', to: '/app/voice-agent', icon: PhoneCall },
-    { label: 'Recall Campaigns', to: '/app/campaigns', icon: Megaphone },
+    { label: "Voice Copilot", to: "/app/voice-agent", icon: PhoneCall },
+    { label: "Promotions & Recall", to: "/app/campaigns", icon: Megaphone },
+    { label: "Lead AI Sandbox", to: "/app/sandbox", icon: Sparkles },
   ];
 
   const handleLogout = () => {
     logout();
-    navigate('/');
+    navigate("/");
   };
 
   return (
@@ -98,121 +102,117 @@ export function Sidebar({ onCloseMobile }: SidebarProps) {
           </button>
         </div>
 
-        {/* Core Navigation List */}
-        <nav className="p-3 space-y-0.5 text-xs">
-          <span className="px-3 py-1 text-[10px] font-mono uppercase tracking-widest text-[#6B6B73] dark:text-[#A1A1AA] block">
-            Navigation
-          </span>
-          {coreNavItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                onClick={onCloseMobile}
-                className={({ isActive }) =>
-                  cn(
-                    'flex items-center justify-between px-3 py-2 rounded-lg font-medium transition-colors',
-                    isActive
-                      ? 'bg-[#0B0B0F] text-white dark:bg-white dark:text-[#0B0B0F] font-semibold'
-                      : 'text-[#6B6B73] dark:text-[#A1A1AA] hover:text-[#0B0B0F] dark:hover:text-white hover:bg-[#F7F7F5] dark:hover:bg-[#1A1A1E]'
-                  )
-                }
-              >
-                <div className="flex items-center gap-2.5">
-                  <Icon className="w-3.5 h-3.5 shrink-0" />
-                  <span>{item.label}</span>
-                </div>
-                {item.badge !== undefined && (
-                  <span className="text-[10px] px-1.5 py-0.2 rounded-full font-bold bg-brand-500/10 text-brand-600 dark:text-brand-400">
-                    {item.badge}
-                  </span>
-                )}
-              </NavLink>
-            );
-          })}
-
-          <div className="pt-3 pb-0.5">
-            <span className="px-3 py-1 text-[10px] font-mono uppercase tracking-widest text-[#6B6B73] dark:text-[#A1A1AA] block">
-              Automations
-            </span>
-          </div>
-          {automationItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                onClick={onCloseMobile}
-                className={({ isActive }) =>
-                  cn(
-                    'flex items-center justify-between px-3 py-2 rounded-lg font-medium transition-colors',
-                    isActive
-                      ? 'bg-[#0B0B0F] text-white dark:bg-white dark:text-[#0B0B0F] font-semibold'
-                      : 'text-[#6B6B73] dark:text-[#A1A1AA] hover:text-[#0B0B0F] dark:hover:text-white hover:bg-[#F7F7F5] dark:hover:bg-[#1A1A1E]'
-                  )
-                }
-              >
-                <div className="flex items-center gap-2.5">
-                  <Icon className="w-3.5 h-3.5 shrink-0" />
-                  <span>{item.label}</span>
-                </div>
-              </NavLink>
-            );
-          })}
-
-          <div className="pt-3 pb-0.5">
-            <span className="px-3 py-1 text-[10px] font-mono uppercase tracking-widest text-[#6B6B73] dark:text-[#A1A1AA] block">
-              System
-            </span>
-          </div>
-          <NavLink
-            to="/app/settings"
-            onClick={onCloseMobile}
-            className={({ isActive }) =>
-              cn(
-                'flex items-center justify-between px-3 py-2 rounded-lg font-medium transition-colors',
-                isActive
-                  ? 'bg-[#0B0B0F] text-white dark:bg-white dark:text-[#0B0B0F] font-semibold'
-                  : 'text-[#6B6B73] dark:text-[#A1A1AA] hover:text-[#0B0B0F] dark:hover:text-white hover:bg-[#F7F7F5] dark:hover:bg-[#1A1A1E]'
-              )
-            }
-          >
-            <div className="flex items-center gap-2.5">
-              <Settings className="w-3.5 h-3.5 shrink-0" />
-              <span>Settings</span>
+        {/* Active Industry Badge */}
+        <div className="px-3 pt-2.5">
+          <div className="px-2.5 py-1.5 rounded-lg bg-brand-50/70 dark:bg-brand-950/40 border border-brand-200 dark:border-brand-900 flex items-center gap-2">
+            <div className="w-4 h-4 rounded text-brand-600 dark:text-brand-400 flex items-center justify-center shrink-0">
+              <IndustryIcon name={industry.iconName} className="w-3.5 h-3.5" />
             </div>
-          </NavLink>
-        </nav>
+            <span className="text-[11px] font-bold text-brand-700 dark:text-brand-300 truncate">
+              {industry.name}
+            </span>
+          </div>
+        </div>
+
+        {/* Core Navigation Items */}
+        <div className="p-3 space-y-1">
+          <span className="px-3 text-[10px] font-mono uppercase tracking-wider text-[#6B6B73] block mb-1">
+            Core Workspace
+          </span>
+          {coreNavItems.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              onClick={onCloseMobile}
+              className={({ isActive }) =>
+                cn(
+                  "flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all group",
+                  isActive
+                    ? "bg-[#F7F7F5] dark:bg-[#1A1A1E] text-[#0B0B0F] dark:text-white font-bold border border-[#E7E7E3] dark:border-[#27272A] shadow-2xs"
+                    : "text-[#6B6B73] dark:text-[#A1A1AA] hover:text-[#0B0B0F] dark:hover:text-white hover:bg-[#F7F7F5]/60 dark:hover:bg-[#1A1A1E]/40"
+                )
+              }
+            >
+              <div className="flex items-center gap-2.5 truncate">
+                <item.icon className="w-4 h-4 shrink-0 transition-transform group-hover:scale-110" />
+                <span className="truncate">{item.label}</span>
+              </div>
+              {item.badge !== undefined && (
+                <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-brand-500 text-white">
+                  {item.badge}
+                </span>
+              )}
+            </NavLink>
+          ))}
+        </div>
+
+        {/* Automation & Copilots */}
+        <div className="p-3 pt-1 space-y-1">
+          <span className="px-3 text-[10px] font-mono uppercase tracking-wider text-[#6B6B73] block mb-1">
+            AI Automation
+          </span>
+          {automationItems.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              onClick={onCloseMobile}
+              className={({ isActive }) =>
+                cn(
+                  "flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition-all group",
+                  isActive
+                    ? "bg-[#F7F7F5] dark:bg-[#1A1A1E] text-[#0B0B0F] dark:text-white font-bold border border-[#E7E7E3] dark:border-[#27272A] shadow-2xs"
+                    : "text-[#6B6B73] dark:text-[#A1A1AA] hover:text-[#0B0B0F] dark:hover:text-white hover:bg-[#F7F7F5]/60 dark:hover:bg-[#1A1A1E]/40"
+                )
+              }
+            >
+              <item.icon className="w-4 h-4 shrink-0 transition-transform group-hover:scale-110 text-brand-500" />
+              <span className="truncate">{item.label}</span>
+            </NavLink>
+          ))}
+        </div>
       </div>
 
-      {/* Bottom Profile */}
-      <div className="p-3 border-t border-[#E7E7E3] dark:border-[#27272A] space-y-1 text-xs">
+      {/* Footer Profile & Settings */}
+      <div className="p-3 border-t border-[#E7E7E3] dark:border-[#27272A] space-y-1">
+        <NavLink
+          to="/app/settings"
+          onClick={onCloseMobile}
+          className={({ isActive }) =>
+            cn(
+              "flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition-colors",
+              isActive
+                ? "bg-[#F7F7F5] dark:bg-[#1A1A1E] text-[#0B0B0F] dark:text-white font-bold"
+                : "text-[#6B6B73] hover:text-[#0B0B0F] dark:hover:text-white"
+            )
+          }
+        >
+          <Settings className="w-4 h-4" />
+          <span>Settings</span>
+        </NavLink>
+
         <NavLink
           to="/app/help"
           onClick={onCloseMobile}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[#6B6B73] dark:text-[#A1A1AA] hover:text-[#0B0B0F] dark:hover:text-white hover:bg-[#F7F7F5] dark:hover:bg-[#1A1A1E] transition-colors"
+          className={({ isActive }) =>
+            cn(
+              "flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition-colors",
+              isActive
+                ? "bg-[#F7F7F5] dark:bg-[#1A1A1E] text-[#0B0B0F] dark:text-white font-bold"
+                : "text-[#6B6B73] hover:text-[#0B0B0F] dark:hover:text-white"
+            )
+          }
         >
-          <LifeBuoy className="w-3.5 h-3.5" />
-          <span>Help & Docs</span>
+          <LifeBuoy className="w-4 h-4" />
+          <span>Help & Compliance</span>
         </NavLink>
 
-        <div className="p-2 rounded-xl bg-[#F7F7F5] dark:bg-[#1A1A1E] flex items-center justify-between">
-          <div className="min-w-0">
-            <p className="text-xs font-bold text-[#0B0B0F] dark:text-white truncate">
-              {user?.fullName || 'Dr. Mehta'}
-            </p>
-            <p className="text-[10px] text-[#6B6B73] capitalize truncate">{organization.name}</p>
-          </div>
-
-          <button
-            onClick={handleLogout}
-            title="Sign out"
-            className="text-[#6B6B73] hover:text-red-500 p-1 rounded transition-colors"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-          </button>
-        </div>
+        <button
+          onClick={handleLogout}
+          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
+        >
+          <LogOut className="w-4 h-4" />
+          <span>Sign Out</span>
+        </button>
       </div>
     </aside>
   );
