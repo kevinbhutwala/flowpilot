@@ -128,4 +128,29 @@ describe('All Modules Comprehensive End-to-End System Tests', () => {
     const whitening = DENTAL_TREATMENTS.find((t) => t.id === 'whitening');
     expect(whitening?.avgValue).toBe(12000);
   });
+
+  it('Module 9 (Follow-up Scheduling & Appointment Progression): should queue new follow-up and mark appointment completed', () => {
+    const store = useDataStore.getState();
+    const cust = store.customers[0];
+    const initialFupCount = store.followups.length;
+
+    store.scheduleFollowup({
+      customer_id: cust.id,
+      scheduled_at: new Date(Date.now() + 86400000).toISOString(),
+      status: 'pending',
+      suggested_message: 'Hi, following up on your inquiry.',
+      urgency: 'high',
+    });
+
+    let state = useDataStore.getState();
+    expect(state.followups.length).toBe(initialFupCount + 1);
+
+    const apt = state.appointments[0];
+    expect(apt).toBeDefined();
+    store.updateAppointmentStatus(apt.id, 'completed');
+
+    state = useDataStore.getState();
+    expect(state.appointments.find((a) => a.id === apt.id)?.status).toBe('completed');
+  });
 });
+
