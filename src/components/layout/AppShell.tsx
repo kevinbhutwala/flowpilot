@@ -6,21 +6,29 @@ import { CommandPaletteProvider } from "@/components/common/CommandPalette";
 import { DemoHelperBar } from "@/components/common/DemoHelperBar";
 import { IndustrySelectorModal } from "@/components/common/IndustrySelectorModal";
 import { KeyboardShortcutsModal } from "@/components/common/KeyboardShortcutsModal";
+import { AskFlowPilotModal } from "@/components/common/AskFlowPilotModal";
+import { DemoWalkthroughTour } from "@/components/common/DemoWalkthroughTour";
 import { useThemeStore } from "@/stores/useThemeStore";
-import { X } from "lucide-react";
+import { X, Sparkles } from "lucide-react";
 
 export function AppShell() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isIndustryModalOpen, setIsIndustryModalOpen] = useState(false);
   const [isShortcutsModalOpen, setIsShortcutsModalOpen] = useState(false);
+  const [isAskAiModalOpen, setIsAskAiModalOpen] = useState(false);
   const { isDark, theme, setTheme } = useThemeStore();
 
   useEffect(() => {
     setTheme(theme);
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      // ⌘J or Ctrl+J to trigger Ask FlowPilot
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "j") {
+        e.preventDefault();
+        setIsAskAiModalOpen(true);
+      }
+
       if (e.key === "?" && !e.metaKey && !e.ctrlKey) {
-        // If not typing in input/textarea
         const tag = (e.target as HTMLElement)?.tagName;
         if (tag !== "INPUT" && tag !== "TEXTAREA") {
           e.preventDefault();
@@ -38,7 +46,7 @@ export function AppShell() {
       <div className="flex h-screen w-screen overflow-hidden bg-[#F7F7F5] dark:bg-[#09090B] text-[#0B0B0F] dark:text-[#F4F4F5] transition-colors duration-150">
         {/* Desktop Sidebar (Fixed width) */}
         <div className="hidden md:flex h-full shrink-0">
-          <Sidebar />
+          <Sidebar onOpenAskAi={() => setIsAskAiModalOpen(true)} />
         </div>
 
         {/* Mobile Drawer Backdrop & Sidebar */}
@@ -57,19 +65,31 @@ export function AppShell() {
               >
                 <X className="w-5 h-5" />
               </button>
-              <Sidebar onCloseMobile={() => setMobileMenuOpen(false)} />
+              <Sidebar
+                onCloseMobile={() => setMobileMenuOpen(false)}
+                onOpenAskAi={() => {
+                  setMobileMenuOpen(false);
+                  setIsAskAiModalOpen(true);
+                }}
+              />
             </div>
           </div>
         )}
 
         {/* Main Content Area */}
         <div className="flex flex-col flex-1 min-w-0 h-full overflow-hidden">
-          <Topbar onToggleMobileMenu={() => setMobileMenuOpen(true)} />
+          <Topbar
+            onToggleMobileMenu={() => setMobileMenuOpen(true)}
+            onOpenAskAi={() => setIsAskAiModalOpen(true)}
+          />
           <DemoHelperBar onOpenIndustryModal={() => setIsIndustryModalOpen(true)} />
           <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-[#F7F7F5] dark:bg-[#09090B] transition-colors">
             <Outlet />
           </main>
         </div>
+
+        {/* Guided Demo Layer */}
+        <DemoWalkthroughTour />
 
         {/* Global Modals */}
         <IndustrySelectorModal
@@ -79,6 +99,10 @@ export function AppShell() {
         <KeyboardShortcutsModal
           isOpen={isShortcutsModalOpen}
           onClose={() => setIsShortcutsModalOpen(false)}
+        />
+        <AskFlowPilotModal
+          isOpen={isAskAiModalOpen}
+          onClose={() => setIsAskAiModalOpen(false)}
         />
       </div>
     </CommandPaletteProvider>

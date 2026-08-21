@@ -16,12 +16,14 @@ import {
 } from "lucide-react";
 
 interface IndustryIconProps {
-  name: string;
+  name?: string;
+  iconName?: string;
   className?: string;
 }
 
-export function IndustryIcon({ name, className = "w-5 h-5" }: IndustryIconProps) {
-  switch (name) {
+export function IndustryIcon({ name, iconName, className = "w-5 h-5" }: IndustryIconProps) {
+  const iconKey = iconName || name || "Layers";
+  switch (iconKey) {
     case "Smile":
       return <Smile className={className} />;
     case "Activity":

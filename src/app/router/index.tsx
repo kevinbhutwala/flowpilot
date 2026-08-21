@@ -20,6 +20,7 @@ import { VoiceAgentPage } from "@/features/voice/VoiceAgentPage";
 import { CampaignsPage } from "@/features/campaigns/CampaignsPage";
 import { LeadSandboxPage } from "@/features/sandbox/LeadSandboxPage";
 import { IndustryExplorePage } from "@/features/demo/IndustryExplorePage";
+import { RevenueRecoveryPage } from "@/features/revenue/RevenueRecoveryPage";
 
 export const router = createBrowserRouter([
   // Public Marketing, Demo & Auth Routes
@@ -87,6 +88,10 @@ export const router = createBrowserRouter([
           {
             path: "appointments",
             element: <AppointmentsPage />,
+          },
+          {
+            path: "revenue",
+            element: <RevenueRecoveryPage />,
           },
           {
             path: "customers",

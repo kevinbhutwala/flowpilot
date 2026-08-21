@@ -144,6 +144,70 @@ export function PricingPage() {
         })}
       </div>
 
+      {/* WITHOUT VS WITH FLOWPILOT COMPARISON */}
+      <div className="max-w-5xl mx-auto px-4 pb-16">
+        <div className="text-center mb-8">
+          <span className="text-xs font-mono uppercase tracking-widest text-[#6B6B73] dark:text-[#A1A1AA] block mb-1">
+            WHY IT IS WORTH IT
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0B0B0F] dark:text-white tracking-tight">
+            The difference FlowPilot makes every day
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
+          {/* Without FlowPilot */}
+          <div className="p-6 rounded-2xl bg-white dark:bg-[#111114] border border-red-200 dark:border-red-950/60 shadow-xs space-y-4">
+            <div className="flex items-center gap-2 text-red-600 dark:text-red-400 font-bold uppercase tracking-wider text-xs">
+              <span>✕ Without FlowPilot</span>
+            </div>
+            <ul className="space-y-2.5 text-slate-700 dark:text-slate-300">
+              <li className="flex items-start gap-2">
+                <span className="text-red-500 font-bold">✕</span>
+                <span>Manual follow-ups forgotten when staff get busy on-site.</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-red-500 font-bold">✕</span>
+                <span>High-ticket leads drop off into silence with 0 visibility.</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-red-500 font-bold">✕</span>
+                <span>Scattered customer conversations across WhatsApp, Instagram, and web.</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-red-500 font-bold">✕</span>
+                <span>No way to quantify lost revenue opportunities sitting in inboxes.</span>
+              </li>
+            </ul>
+          </div>
+
+          {/* With FlowPilot */}
+          <div className="p-6 rounded-2xl bg-white dark:bg-[#111114] border border-emerald-200 dark:border-emerald-950/60 shadow-xs space-y-4">
+            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-bold uppercase tracking-wider text-xs">
+              <span>✓ With FlowPilot</span>
+            </div>
+            <ul className="space-y-2.5 text-slate-700 dark:text-slate-300">
+              <li className="flex items-start gap-2">
+                <span className="text-emerald-500 font-bold">✓</span>
+                <span>Every conversation evaluated with transparent purchase intent scoring.</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-emerald-500 font-bold">✓</span>
+                <span>Contextual AI-drafted responses ready for 1-click staff review & dispatch.</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-emerald-500 font-bold">✓</span>
+                <span>Automated smart follow-up queues preventing inquiry drop-offs.</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-emerald-500 font-bold">✓</span>
+                <span>Clear revenue intelligence tracking potential and rescued income in INR.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
       {/* ROI CALCULATOR SECTION */}
       <div className="max-w-4xl mx-auto px-4 pb-20">
         <Card className="p-6 sm:p-8 bg-[#0B0B0F] dark:bg-[#111114] text-white shadow-float border-[#27272A]">
