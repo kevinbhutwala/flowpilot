@@ -8,6 +8,8 @@ import {
   ShieldCheck,
   Edit3,
   ChevronLeft,
+  ChevronDown,
+  ChevronUp,
   User,
   Building2,
   MessageCircle,
@@ -18,16 +20,12 @@ import {
   Clock,
   Check,
   CheckCheck,
-  Paperclip,
-  Smile,
   Copy,
   DollarSign,
-  Tag,
   Flame,
   FileText,
   HelpCircle,
-  MoreVertical,
-  CheckCircle,
+  X,
 } from "lucide-react";
 import { useDataStore } from "@/stores/useDataStore";
 import { Button } from "@/components/ui/button";
@@ -77,6 +75,7 @@ export function InboxPage() {
   const [activeSenderMode, setActiveSenderMode] = useState<"staff" | "customer">("staff");
   const [isCustomerTyping, setIsCustomerTyping] = useState<boolean>(false);
   const [mobileShowDetail, setMobileShowDetail] = useState<boolean>(false);
+  const [isAiBoxCollapsed, setIsAiBoxCollapsed] = useState<boolean>(false);
   
   // Modals
   const [isNewChatModalOpen, setIsNewChatModalOpen] = useState<boolean>(false);
@@ -244,7 +243,6 @@ export function InboxPage() {
       estimated_revenue: Number(bookingRevenue) || 10000,
     });
 
-    // Send confirmation message in chat
     const confirmMsg = `Great news ${activeCustomer.name.split(" ")[0]}! Your ${terminology.appointment.toLowerCase()} for ${bookingService} has been confirmed for ${bookingDate} at ${bookingTime}. We have locked this slot for you.`;
     sendMessage(activeConversation.id, confirmMsg, "staff");
 
@@ -301,6 +299,38 @@ export function InboxPage() {
     toast.info("Snippet Inserted", "Added text to chat input.");
   };
 
+  // Helper for dynamic contextual field values
+  const getContextualFieldValue = (fieldKey: string, index: number) => {
+    const contextMap: Record<string, string> = {
+      roomType: "Private Pool Luxury Villa (2 Nights)",
+      checkInDate: "Aug 24 - 26, 2026",
+      guestCount: "2 Adults (Anniversary)",
+      mealPlan: "CP (Complimentary Breakfast)",
+      propertyType: "3 BHK High-Rise (1,850 sq.ft)",
+      budgetRange: "₹1.20 - 1.50 Cr",
+      possessionTimeline: "Immediate / Ready-to-Move",
+      preferredLocation: "Golf Course Extension Road",
+      modelVariant: "Top-End Automatic Diesel",
+      purchaseTimeline: "Within 2 Weeks",
+      exchangeVehicle: "2019 Honda City (Evaluation Req.)",
+      financeRequired: "Yes (70% Loan)",
+      eventDate: "Nov 14 - 16, 2026",
+      eventType: "3-Day Destination Wedding",
+      coverageDays: "3 Full Days",
+      targetExam: "JEE Advanced 2027",
+      studentGrade: "Class 11 (Science)",
+      batchPreference: "Morning Weekend Batch",
+      applianceType: "1.5 Ton Split Inverter AC",
+      issueDescription: "Cooling gas leakage & noise",
+      preferredTimeSlot: "Today 02:00 PM - 04:00 PM",
+      categoryConcern: "Bridal HD Makeup & Hair Styling",
+      occasionDate: "Dec 05, 2026",
+      serviceRequested: "Bridal Package (3 Sittings)",
+    };
+
+    return contextMap[fieldKey] || activeCustomer.tags[index] || activeCustomer.tags[0] || "Verified Requirement";
+  };
+
   // Filter conversations
   const filteredConversations = conversations.filter((c) => {
     const cust = customers.find((custItem) => custItem.id === c.customer_id);
@@ -322,32 +352,32 @@ export function InboxPage() {
   );
 
   return (
-    <div className="h-[calc(100vh-8.5rem)] flex flex-col md:flex-row bg-white dark:bg-[#111114] rounded-2xl border border-[#E7E7E3] dark:border-[#27272A] shadow-xs overflow-hidden animate-in fade-in duration-150 transition-colors select-none">
-      {/* LEFT PANEL: Conversation List */}
+    <div className="h-[calc(100vh-6.75rem)] flex flex-col md:flex-row bg-white dark:bg-[#111114] rounded-2xl border border-[#E7E7E3] dark:border-[#27272A] shadow-xs overflow-hidden animate-in fade-in duration-150 transition-colors select-none">
+      {/* LEFT PANEL: Conversation List (320px) */}
       <div
         className={cn(
-          "w-full md:w-80 lg:w-96 border-r border-[#E7E7E3] dark:border-[#27272A] flex flex-col shrink-0 bg-[#F7F7F5] dark:bg-[#111114]",
+          "w-full md:w-80 lg:w-[320px] border-r border-[#E7E7E3] dark:border-[#27272A] flex flex-col shrink-0 bg-[#F7F7F5] dark:bg-[#111114]",
           mobileShowDetail ? "hidden md:flex" : "flex"
         )}
       >
-        {/* Inbox Search & Filter Header */}
-        <div className="p-3.5 border-b border-[#E7E7E3] dark:border-[#27272A] space-y-2.5 bg-white dark:bg-[#111114]">
+        {/* Search & Channel Header */}
+        <div className="p-3 border-b border-[#E7E7E3] dark:border-[#27272A] space-y-2 bg-white dark:bg-[#111114]">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <h2 className="text-sm font-bold text-[#0B0B0F] dark:text-white">
+            <div className="flex items-center gap-1.5">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-[#0B0B0F] dark:text-white">
                 {terminology.customer} Inbox
               </h2>
-              <Badge variant="brand" size="sm">
-                {conversations.length} Active
-              </Badge>
+              <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-brand-50 text-brand-600 dark:bg-brand-950 dark:text-brand-400">
+                {conversations.length}
+              </span>
             </div>
 
             <Button
               variant="outline"
               size="sm"
               onClick={() => setIsNewChatModalOpen(true)}
-              leftIcon={<Plus className="w-3.5 h-3.5 text-brand-500" />}
-              className="h-7 text-xs border-[#E7E7E3] dark:border-[#27272A]"
+              leftIcon={<Plus className="w-3 h-3 text-brand-500" />}
+              className="h-6 px-2 text-[11px] border-[#E7E7E3] dark:border-[#27272A]"
             >
               New Chat
             </Button>
@@ -356,21 +386,21 @@ export function InboxPage() {
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={"Search " + terminology.customerSingularLower + " name, phone, or intent..."}
-            leftIcon={<Search className="w-3.5 h-3.5 text-[#6B6B73]" />}
-            className="h-8 text-xs bg-[#F7F7F5] dark:bg-[#1A1A1E] border-[#E7E7E3] dark:border-[#27272A]"
+            placeholder={"Search " + terminology.customerPluralLower + "..."}
+            leftIcon={<Search className="w-3 h-3 text-[#6B6B73]" />}
+            className="h-7 text-xs bg-[#F7F7F5] dark:bg-[#1A1A1E] border-[#E7E7E3] dark:border-[#27272A]"
           />
 
-          {/* Channel filter pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto text-[11px] no-scrollbar py-0.5">
-            {["all", "whatsapp", "instagram", "website", "demo"].map((ch) => (
+          {/* Channel Tabs */}
+          <div className="flex items-center gap-1 text-[11px] overflow-x-auto no-scrollbar pt-0.5">
+            {["all", "whatsapp", "instagram", "website"].map((ch) => (
               <button
                 key={ch}
                 onClick={() => setFilterChannel(ch)}
                 className={cn(
-                  "px-2.5 py-1 rounded-lg font-medium capitalize transition-all shrink-0",
+                  "px-2 py-0.5 rounded-md font-medium capitalize transition-all shrink-0",
                   filterChannel === ch
-                    ? "bg-[#0B0B0F] text-white dark:bg-white dark:text-[#0B0B0F] font-semibold shadow-2xs"
+                    ? "bg-[#0B0B0F] text-white dark:bg-white dark:text-[#0B0B0F] font-bold shadow-2xs"
                     : "bg-[#F7F7F5] dark:bg-[#1A1A1E] text-[#6B6B73] dark:text-[#A1A1AA] hover:text-[#0B0B0F] dark:hover:text-white"
                 )}
               >
@@ -383,16 +413,15 @@ export function InboxPage() {
         {/* Conversation List Scrollable */}
         <div className="flex-1 overflow-y-auto divide-y divide-[#E7E7E3]/60 dark:divide-[#27272A]">
           {filteredConversations.length === 0 ? (
-            <div className="p-8 text-center text-[#6B6B73] dark:text-[#A1A1AA] text-xs space-y-3">
-              <p>No conversations found matching "{searchQuery}".</p>
+            <div className="p-6 text-center text-[#6B6B73] text-xs space-y-2">
+              <p>No conversations found.</p>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setIsNewChatModalOpen(true)}
-                leftIcon={<Plus className="w-3.5 h-3.5" />}
-                className="text-xs border-[#E7E7E3] dark:border-[#27272A]"
+                className="text-xs"
               >
-                Search All {terminology.customers}
+                New Chat
               </Button>
             </div>
           ) : (
@@ -409,7 +438,7 @@ export function InboxPage() {
                   key={conv.id}
                   onClick={() => handleSelectConvMobile(conv.id)}
                   className={cn(
-                    "p-3.5 transition-all cursor-pointer flex items-start gap-3 text-xs relative group",
+                    "p-3 transition-all cursor-pointer flex items-start gap-2.5 text-xs relative group select-none",
                     isSelected
                       ? "bg-white dark:bg-[#1A1A1E] shadow-2xs border-l-4 border-l-brand-500"
                       : "hover:bg-[#EFEFEA] dark:hover:bg-[#1A1A1E]/60 border-l-4 border-l-transparent"
@@ -420,15 +449,15 @@ export function InboxPage() {
                       <img
                         src={cust.avatar_url}
                         alt={cust.name}
-                        className="w-10 h-10 rounded-full object-cover ring-1 ring-[#E7E7E3] dark:ring-[#27272A]"
+                        className="w-9 h-9 rounded-full object-cover ring-1 ring-[#E7E7E3] dark:ring-[#27272A]"
                       />
                     ) : (
-                      <div className="w-10 h-10 rounded-full bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-brand-400 font-bold flex items-center justify-center">
+                      <div className="w-9 h-9 rounded-full bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-brand-400 font-bold text-xs flex items-center justify-center">
                         {cust.name.charAt(0)}
                       </div>
                     )}
                     {conv.unread_count > 0 && (
-                      <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-white dark:border-[#111114]" />
+                      <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white dark:border-[#111114]" />
                     )}
                   </div>
 
@@ -444,14 +473,14 @@ export function InboxPage() {
                       {conv.summary || (terminology.customer + " inquiry...")}
                     </p>
 
-                    <div className="mt-2 flex items-center justify-between">
-                      <span className="text-[10px] font-medium text-[#6B6B73] dark:text-[#A1A1AA] capitalize px-2 py-0.5 rounded bg-[#F7F7F5] dark:bg-[#111114] border border-[#E7E7E3] dark:border-[#27272A]">
+                    <div className="mt-1.5 flex items-center justify-between">
+                      <span className="text-[10px] font-medium text-[#6B6B73] capitalize px-1.5 py-0.2 rounded bg-[#F7F7F5] dark:bg-[#111114] border border-[#E7E7E3] dark:border-[#27272A]">
                         {conv.channel}
                       </span>
 
                       <span
                         className={cn(
-                          "text-[11px] font-bold px-2 py-0.5 rounded flex items-center gap-0.5 border",
+                          "text-[10px] font-bold px-1.5 py-0.2 rounded flex items-center gap-0.5 border",
                           scoreInfo.badgeClass
                         )}
                       >
@@ -467,453 +496,450 @@ export function InboxPage() {
         </div>
       </div>
 
-      {/* CENTER & RIGHT: Active Conversation & Dynamic AI Insights Panel */}
+      {/* CENTER: Active Chat Stream & Intelligent Composer */}
       {activeConversation && activeCustomer ? (
         <div
           className={cn(
-            "flex-1 flex flex-col lg:flex-row h-full overflow-hidden bg-[#F7F7F5]/40 dark:bg-[#09090B]",
+            "flex-1 flex flex-col h-full overflow-hidden bg-[#F7F7F5]/30 dark:bg-[#09090B] border-r border-[#E7E7E3] dark:border-[#27272A]",
             mobileShowDetail ? "flex" : "hidden md:flex"
           )}
         >
-          {/* Main Chat Area */}
-          <div className="flex-1 flex flex-col h-full overflow-hidden border-r border-[#E7E7E3] dark:border-[#27272A]">
-            {/* Conversation Header */}
-            <div className="p-3 sm:px-5 bg-white dark:bg-[#111114] border-b border-[#E7E7E3] dark:border-[#27272A] flex items-center justify-between shrink-0 gap-2">
-              <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-                <button
-                  onClick={() => setMobileShowDetail(false)}
-                  className="md:hidden p-1.5 -ml-1 text-[#6B6B73] hover:text-[#0B0B0F] dark:hover:text-white rounded-lg hover:bg-slate-100 transition-colors"
-                  title="Back to inbox"
-                >
-                  <ChevronLeft className="w-5 h-5" />
-                </button>
+          {/* Top Chat Header */}
+          <div className="px-4 py-2.5 bg-white dark:bg-[#111114] border-b border-[#E7E7E3] dark:border-[#27272A] flex items-center justify-between shrink-0 gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <button
+                onClick={() => setMobileShowDetail(false)}
+                className="md:hidden p-1 text-[#6B6B73] hover:text-[#0B0B0F] dark:hover:text-white rounded-lg"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
 
-                {activeCustomer.avatar_url ? (
-                  <img
-                    src={activeCustomer.avatar_url}
-                    alt={activeCustomer.name}
-                    className="w-9 h-9 rounded-full object-cover ring-1 ring-[#E7E7E3] dark:ring-[#27272A] shrink-0"
-                  />
-                ) : (
-                  <div className="w-9 h-9 rounded-full bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-brand-400 font-bold text-xs flex items-center justify-center shrink-0">
-                    {activeCustomer.name.charAt(0)}
-                  </div>
-                )}
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-sm font-bold text-[#0B0B0F] dark:text-white truncate">{activeCustomer.name}</h3>
-                    {activeLead && (
-                      <button
-                        onClick={() => setSelectedLeadForScoreModal(activeLead)}
-                        className="cursor-pointer shrink-0"
-                        title="Inspect score breakdown"
-                      >
-                        <Badge variant="danger" size="sm">
-                          🔥 {activeLead.score} Score
-                        </Badge>
-                      </button>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-2 text-[11px] text-[#6B6B73] dark:text-[#A1A1AA] mt-0.5 truncate">
-                    <span>{activeCustomer.phone}</span>
-                    <span>•</span>
-                    <span className="font-semibold text-brand-500 truncate">
-                      {activeConversation.intent || industry.services[0]?.name}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Action Buttons Toolbar in Chat Header */}
-              <div className="flex items-center gap-1.5 shrink-0">
-                <Button
-                  variant="brand"
-                  size="sm"
-                  onClick={() => setIsBookingModalOpen(true)}
-                  leftIcon={<Calendar className="w-3.5 h-3.5" />}
-                  className="h-8 text-xs font-bold shadow-xs"
-                >
-                  <span className="hidden sm:inline">{terminology.appointmentAction}</span>
-                  <span className="sm:hidden">Book</span>
-                </Button>
-
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setIsFollowupModalOpen(true)}
-                  leftIcon={<Clock className="w-3.5 h-3.5 text-indigo-500" />}
-                  className="h-8 text-xs font-medium border-[#E7E7E3] dark:border-[#27272A]"
-                  title="Schedule Follow-up reminder"
-                >
-                  <span className="hidden sm:inline">Follow-up</span>
-                </Button>
-
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => handleSimulateCustomerReply()}
-                  leftIcon={<MessageCircle className="w-3.5 h-3.5 text-emerald-500" />}
-                  className="h-8 text-xs"
-                  title="Simulate incoming reply"
-                >
-                  <span className="hidden lg:inline">Simulate Reply</span>
-                </Button>
-              </div>
-            </div>
-
-            {/* Messages Scroll Area */}
-            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
-              {activeMessages.map((msg) => {
-                const isCustomer = msg.sender_type === "customer";
-                const isAi = msg.sender_type === "ai" || msg.ai_generated;
-
-                return (
-                  <div
-                    key={msg.id}
-                    className={cn("flex flex-col", isCustomer ? "items-start" : "items-end")}
-                  >
-                    <div className="flex items-center gap-1.5 mb-1 px-1">
-                      <span className="text-[10px] font-medium text-[#6B6B73]">
-                        {isCustomer ? activeCustomer.name : (industry.businessName + " Staff")}
-                      </span>
-                      {isAi && (
-                        <span className="text-[9px] font-semibold text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-950 px-1.5 py-0.2 rounded border border-brand-200 dark:border-brand-800">
-                          AI Drafted
-                        </span>
-                      )}
-                      <span className="text-[10px] text-[#6B6B73]">
-                        {formatRelativeTime(msg.created_at)}
-                      </span>
-                    </div>
-
-                    <div
-                      className={cn(
-                        "max-w-xs sm:max-w-md md:max-w-lg rounded-2xl px-4 py-2.5 text-xs sm:text-sm leading-relaxed shadow-2xs relative group",
-                        isCustomer
-                          ? "bg-white dark:bg-[#111114] text-[#0B0B0F] dark:text-white border border-[#E7E7E3] dark:border-[#27272A] rounded-tl-xs"
-                          : "bg-[#0B0B0F] dark:bg-white text-white dark:text-[#0B0B0F] rounded-tr-xs font-medium"
-                      )}
-                    >
-                      {msg.content}
-                      <div className="mt-1 flex items-center justify-end gap-1 opacity-70 text-[10px]">
-                        {!isCustomer && <CheckCheck className="w-3 h-3 text-emerald-400" />}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-
-              {/* Live Typing Indicator */}
-              {isCustomerTyping && (
-                <div className="flex items-center gap-2 text-xs text-[#6B6B73] italic bg-white dark:bg-[#111114] px-3 py-2 rounded-xl border border-[#E7E7E3] dark:border-[#27272A] w-fit">
-                  <span className="flex gap-1 items-center">
-                    <span className="w-1.5 h-1.5 bg-[#6B6B73] rounded-full animate-bounce" />
-                    <span className="w-1.5 h-1.5 bg-[#6B6B73] rounded-full animate-bounce [animation-delay:0.2s]" />
-                    <span className="w-1.5 h-1.5 bg-[#6B6B73] rounded-full animate-bounce [animation-delay:0.4s]" />
-                  </span>
-                  <span>{activeCustomer.name} is typing...</span>
+              {activeCustomer.avatar_url ? (
+                <img
+                  src={activeCustomer.avatar_url}
+                  alt={activeCustomer.name}
+                  className="w-8 h-8 rounded-full object-cover ring-1 ring-[#E7E7E3] dark:ring-[#27272A] shrink-0"
+                />
+              ) : (
+                <div className="w-8 h-8 rounded-full bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-brand-400 font-bold text-xs flex items-center justify-center shrink-0">
+                  {activeCustomer.name.charAt(0)}
                 </div>
               )}
 
-              <div ref={messagesEndRef} />
-            </div>
-
-            {/* Quick Industry Prompt Chips Bar */}
-            <div className="px-4 py-2 bg-[#F7F7F5] dark:bg-[#1A1A1E] border-t border-[#E7E7E3] dark:border-[#27272A] flex items-center gap-2 overflow-x-auto text-[11px] no-scrollbar shrink-0">
-              <span className="text-[10px] uppercase font-bold text-[#6B6B73] shrink-0">
-                Quick {terminology.customer} Prompts:
-              </span>
-              {industry.quickPrompts.map((chip, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => handleSimulateCustomerReply(chip)}
-                  className="px-2.5 py-1 rounded-full bg-white dark:bg-[#111114] border border-[#E7E7E3] dark:border-[#27272A] text-[#0B0B0F] dark:text-[#F4F4F5] hover:border-brand-500 shrink-0 transition-colors shadow-2xs"
-                >
-                  "{chip}"
-                </button>
-              ))}
-            </div>
-
-            {/* Suggested Reply Station */}
-            <div className="p-3.5 sm:p-4 bg-indigo-50/40 dark:bg-[#14142B]/40 border-t border-indigo-100 dark:border-indigo-950 space-y-2.5 shrink-0">
-              <div className="flex items-center justify-between">
+              <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <div className="w-5 h-5 rounded-md bg-brand-500 text-white flex items-center justify-center shadow-xs">
-                    <Sparkles className="w-3 h-3" />
+                  <h3 className="text-xs font-bold text-[#0B0B0F] dark:text-white truncate">{activeCustomer.name}</h3>
+                  {activeLead && (
+                    <button
+                      onClick={() => setSelectedLeadForScoreModal(activeLead)}
+                      className="cursor-pointer shrink-0"
+                      title="Inspect score breakdown"
+                    >
+                      <span className="text-[10px] font-bold text-red-600 bg-red-50 dark:bg-red-950 px-1.5 py-0.2 rounded border border-red-200 dark:border-red-900">
+                        🔥 {activeLead.score} Score
+                      </span>
+                    </button>
+                  )}
+                </div>
+                <div className="flex items-center gap-1.5 text-[10px] text-[#6B6B73] mt-0.2 truncate">
+                  <span>{activeCustomer.phone}</span>
+                  <span>•</span>
+                  <span className="font-semibold text-brand-600 dark:text-brand-400 truncate">
+                    {activeConversation.intent || industry.services[0]?.name}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Clean, Non-Overlapping Action Toolbar */}
+            <div className="flex items-center gap-1.5 shrink-0">
+              <Button
+                variant="brand"
+                size="sm"
+                onClick={() => setIsBookingModalOpen(true)}
+                leftIcon={<Calendar className="w-3.5 h-3.5" />}
+                className="h-7 text-xs font-bold shadow-xs px-3"
+              >
+                {terminology.appointmentAction}
+              </Button>
+
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setIsFollowupModalOpen(true)}
+                leftIcon={<Clock className="w-3.5 h-3.5 text-indigo-500" />}
+                className="h-7 text-xs font-medium border-[#E7E7E3] dark:border-[#27272A] px-2.5 hidden sm:flex"
+              >
+                Follow-up
+              </Button>
+
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => handleSimulateCustomerReply()}
+                leftIcon={<MessageCircle className="w-3.5 h-3.5 text-emerald-500" />}
+                className="h-7 text-xs px-2 text-[#6B6B73] hover:text-[#0B0B0F] dark:hover:text-white"
+                title="Simulate incoming reply"
+              >
+                <span className="hidden xl:inline">Simulate Reply</span>
+              </Button>
+            </div>
+          </div>
+
+          {/* Messages Scroll Area (Ample Space) */}
+          <div className="flex-1 overflow-y-auto p-4 space-y-3">
+            {activeMessages.map((msg) => {
+              const isCustomer = msg.sender_type === "customer";
+              const isAi = msg.sender_type === "ai" || msg.ai_generated;
+
+              return (
+                <div
+                  key={msg.id}
+                  className={cn("flex flex-col", isCustomer ? "items-start" : "items-end")}
+                >
+                  <div className="flex items-center gap-1.5 mb-0.5 px-1">
+                    <span className="text-[10px] font-medium text-[#6B6B73]">
+                      {isCustomer ? activeCustomer.name : (industry.businessName + " Staff")}
+                    </span>
+                    {isAi && (
+                      <span className="text-[9px] font-semibold text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-950 px-1 rounded">
+                        AI Draft
+                      </span>
+                    )}
+                    <span className="text-[9px] text-[#6B6B73]">
+                      {formatRelativeTime(msg.created_at)}
+                    </span>
                   </div>
-                  <span className="text-xs font-bold text-[#0B0B0F] dark:text-white">Recommended Reply</span>
+
+                  <div
+                    className={cn(
+                      "max-w-xs sm:max-w-md md:max-w-lg rounded-2xl px-3.5 py-2 text-xs leading-relaxed shadow-2xs relative",
+                      isCustomer
+                        ? "bg-white dark:bg-[#111114] text-[#0B0B0F] dark:text-white border border-[#E7E7E3] dark:border-[#27272A] rounded-tl-xs"
+                        : "bg-[#0B0B0F] dark:bg-white text-white dark:text-[#0B0B0F] rounded-tr-xs font-medium"
+                    )}
+                  >
+                    {msg.content}
+                    <div className="mt-0.5 flex items-center justify-end gap-1 opacity-70 text-[9px]">
+                      {!isCustomer && <CheckCheck className="w-3 h-3 text-emerald-400" />}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+
+            {/* Live Typing Indicator */}
+            {isCustomerTyping && (
+              <div className="flex items-center gap-1.5 text-[11px] text-[#6B6B73] italic bg-white dark:bg-[#111114] px-2.5 py-1 rounded-lg border border-[#E7E7E3] dark:border-[#27272A] w-fit">
+                <span className="flex gap-0.5 items-center">
+                  <span className="w-1 h-1 bg-[#6B6B73] rounded-full animate-bounce" />
+                  <span className="w-1 h-1 bg-[#6B6B73] rounded-full animate-bounce [animation-delay:0.2s]" />
+                  <span className="w-1 h-1 bg-[#6B6B73] rounded-full animate-bounce [animation-delay:0.4s]" />
+                </span>
+                <span>{activeCustomer.name} is typing...</span>
+              </div>
+            )}
+
+            <div ref={messagesEndRef} />
+          </div>
+
+          {/* Quick Prompts Bar (Subtle & Slim) */}
+          <div className="px-3 py-1.5 bg-[#F7F7F5] dark:bg-[#1A1A1E] border-t border-[#E7E7E3] dark:border-[#27272A] flex items-center gap-1.5 overflow-x-auto text-[11px] no-scrollbar shrink-0">
+            <span className="text-[10px] uppercase font-bold text-[#6B6B73] shrink-0">
+              Quick Prompts:
+            </span>
+            {industry.quickPrompts.slice(0, 3).map((chip, idx) => (
+              <button
+                key={idx}
+                onClick={() => handleSimulateCustomerReply(chip)}
+                className="px-2 py-0.5 rounded-md bg-white dark:bg-[#111114] border border-[#E7E7E3] dark:border-[#27272A] text-[#0B0B0F] dark:text-[#F4F4F5] hover:border-brand-500 shrink-0 transition-colors text-[10px]"
+              >
+                "{chip}"
+              </button>
+            ))}
+          </div>
+
+          {/* Compact, High-Density AI Suggestion Station */}
+          {aiSuggestionText && (
+            <div className="bg-indigo-50/50 dark:bg-[#14142B]/50 border-t border-indigo-100 dark:border-indigo-950/60 p-2.5 space-y-1.5 shrink-0">
+              <div className="flex items-center justify-between text-xs">
+                <div className="flex items-center gap-1.5">
+                  <div className="w-4 h-4 rounded bg-brand-500 text-white flex items-center justify-center shadow-xs">
+                    <Sparkles className="w-2.5 h-2.5" />
+                  </div>
+                  <span className="font-bold text-[11px] text-[#0B0B0F] dark:text-white">
+                    AI Suggested Reply
+                  </span>
                   {aiIsSafe && (
-                    <span className="flex items-center gap-1 text-[10px] text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 rounded-full font-semibold">
-                      <ShieldCheck className="w-3 h-3" />
+                    <span className="flex items-center gap-0.5 text-[9px] text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950 border border-emerald-200 dark:border-emerald-800 px-1.5 py-0.2 rounded font-semibold">
+                      <ShieldCheck className="w-2.5 h-2.5" />
                       {terminology.guardrailBadge}
                     </span>
                   )}
                 </div>
 
-                <div className="flex items-center gap-1.5">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={handleRegenerateAi}
-                    isLoading={isGeneratingAi}
-                    leftIcon={<RotateCcw className="w-3 h-3" />}
-                    className="h-7 text-xs text-[#6B6B73] hover:text-[#0B0B0F] dark:hover:text-white"
-                  >
-                    Regen
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setIsEditingAiSuggestion(!isEditingAiSuggestion)}
-                    leftIcon={<Edit3 className="w-3 h-3" />}
-                    className="h-7 text-xs text-[#6B6B73] hover:text-[#0B0B0F] dark:hover:text-white"
-                  >
-                    {isEditingAiSuggestion ? "Done" : "Edit"}
-                  </Button>
-                </div>
-              </div>
-
-              {aiContextExplanation && (
-                <p className="text-[11px] text-[#0B0B0F] dark:text-[#A1A1AA] bg-white dark:bg-[#111114] p-2.5 rounded-xl border border-[#E7E7E3] dark:border-[#27272A] leading-relaxed shadow-2xs">
-                  💡 <strong>Context:</strong> {aiContextExplanation}
-                </p>
-              )}
-
-              {isEditingAiSuggestion ? (
-                <Textarea
-                  value={aiSuggestionText}
-                  onChange={(e) => setAiSuggestionText(e.target.value)}
-                  className="text-xs bg-white dark:bg-[#111114] border-brand-300 min-h-[70px]"
-                />
-              ) : (
-                <div className="p-3 bg-white dark:bg-[#111114] rounded-xl border border-[#E7E7E3] dark:border-[#27272A] text-xs text-[#0B0B0F] dark:text-slate-200 leading-relaxed shadow-2xs font-normal">
-                  {aiSuggestionText}
-                </div>
-              )}
-
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
-                <span className="text-[10px] text-[#6B6B73]">
-                  Business tone: <strong>{aiPreferences.tone}</strong>
-                </span>
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setManualInputText(aiSuggestionText)}
-                    leftIcon={<Copy className="w-3.5 h-3.5" />}
-                    className="h-8 text-xs border-[#E7E7E3] dark:border-[#27272A]"
-                    title="Copy AI suggestion to manual input box"
-                  >
-                    Copy to Input
-                  </Button>
-                  <Button
-                    variant="brand"
-                    size="sm"
-                    onClick={handleApproveAndSendAi}
-                    leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}
-                    className="h-8 text-xs font-bold shadow-xs"
-                  >
-                    Approve & Send
-                  </Button>
-                </div>
-              </div>
-            </div>
-
-            {/* Interactive Chat Input Bar with Role Switcher & Snippets */}
-            <form onSubmit={handleSendManualMessage} className="p-3 bg-white dark:bg-[#111114] border-t border-[#E7E7E3] dark:border-[#27272A] space-y-2">
-              <div className="flex items-center justify-between text-[11px]">
                 <div className="flex items-center gap-1">
-                  <span className="text-[#6B6B73] font-medium mr-1">Chat as:</span>
                   <button
-                    type="button"
-                    onClick={() => setActiveSenderMode("staff")}
-                    className={cn(
-                      "px-2.5 py-0.5 rounded-lg font-bold flex items-center gap-1 transition-all",
-                      activeSenderMode === "staff"
-                        ? "bg-[#0B0B0F] text-white dark:bg-white dark:text-[#0B0B0F] shadow-2xs"
-                        : "bg-[#F7F7F5] dark:bg-[#1A1A1E] text-[#6B6B73] hover:text-[#0B0B0F] dark:hover:text-white"
-                    )}
+                    onClick={handleRegenerateAi}
+                    className="p-1 text-[#6B6B73] hover:text-[#0B0B0F] dark:hover:text-white rounded"
+                    title="Regenerate reply"
                   >
-                    <Building2 className="w-3 h-3" />
-                    <span>Business Staff</span>
+                    <RotateCcw className="w-3 h-3" />
                   </button>
                   <button
-                    type="button"
-                    onClick={() => setActiveSenderMode("customer")}
-                    className={cn(
-                      "px-2.5 py-0.5 rounded-lg font-bold flex items-center gap-1 transition-all",
-                      activeSenderMode === "customer"
-                        ? "bg-emerald-600 text-white shadow-2xs"
-                        : "bg-[#F7F7F5] dark:bg-[#1A1A1E] text-[#6B6B73] hover:text-[#0B0B0F] dark:hover:text-white"
-                    )}
+                    onClick={() => setIsEditingAiSuggestion(!isEditingAiSuggestion)}
+                    className="p-1 text-[#6B6B73] hover:text-[#0B0B0F] dark:hover:text-white rounded"
+                    title="Edit suggestion"
                   >
-                    <User className="w-3 h-3" />
-                    <span>{activeCustomer.name.split(" ")[0]} ({terminology.customer})</span>
+                    <Edit3 className="w-3 h-3" />
+                  </button>
+                  <button
+                    onClick={() => setIsAiBoxCollapsed(!isAiBoxCollapsed)}
+                    className="p-1 text-[#6B6B73] hover:text-[#0B0B0F] dark:hover:text-white rounded"
+                    title={isAiBoxCollapsed ? "Expand" : "Collapse"}
+                  >
+                    {isAiBoxCollapsed ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronUp className="w-3.5 h-3.5" />}
                   </button>
                 </div>
+              </div>
 
+              {!isAiBoxCollapsed && (
+                <>
+                  {isEditingAiSuggestion ? (
+                    <Textarea
+                      value={aiSuggestionText}
+                      onChange={(e) => setAiSuggestionText(e.target.value)}
+                      className="text-xs bg-white dark:bg-[#111114] border-brand-300 min-h-[55px] p-2"
+                    />
+                  ) : (
+                    <p className="text-[11px] text-[#0B0B0F] dark:text-slate-200 leading-relaxed bg-white dark:bg-[#111114] p-2 rounded-lg border border-[#E7E7E3] dark:border-[#27272A]">
+                      {aiSuggestionText}
+                    </p>
+                  )}
+
+                  <div className="flex items-center justify-between pt-0.5">
+                    <span className="text-[10px] text-[#6B6B73]">
+                      Tone: <strong>{aiPreferences.tone}</strong>
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        onClick={() => setManualInputText(aiSuggestionText)}
+                        className="px-2 py-0.5 text-[10px] font-bold rounded bg-white dark:bg-[#111114] border border-[#E7E7E3] dark:border-[#27272A] text-[#0B0B0F] dark:text-white hover:border-brand-400 flex items-center gap-1"
+                      >
+                        <Copy className="w-2.5 h-2.5" />
+                        <span>Insert Draft</span>
+                      </button>
+                      <Button
+                        variant="brand"
+                        size="sm"
+                        onClick={handleApproveAndSendAi}
+                        leftIcon={<CheckCircle2 className="w-3 h-3" />}
+                        className="h-6 text-[11px] font-bold px-2.5 shadow-xs"
+                      >
+                        Approve & Send
+                      </Button>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          {/* Composer Input Bar */}
+          <form onSubmit={handleSendManualMessage} className="p-2.5 bg-white dark:bg-[#111114] border-t border-[#E7E7E3] dark:border-[#27272A] space-y-1.5 shrink-0">
+            <div className="flex items-center justify-between text-[11px]">
+              <div className="flex items-center gap-1">
+                <span className="text-[#6B6B73] mr-0.5 text-[10px]">Chat as:</span>
                 <button
                   type="button"
-                  onClick={() => setIsQuickSnippetsOpen(true)}
-                  className="text-[11px] text-brand-600 dark:text-brand-400 font-bold hover:underline flex items-center gap-1"
+                  onClick={() => setActiveSenderMode("staff")}
+                  className={cn(
+                    "px-2 py-0.5 rounded text-[10px] font-bold flex items-center gap-1 transition-all",
+                    activeSenderMode === "staff"
+                      ? "bg-[#0B0B0F] text-white dark:bg-white dark:text-[#0B0B0F] shadow-2xs"
+                      : "bg-[#F7F7F5] dark:bg-[#1A1A1E] text-[#6B6B73] hover:text-[#0B0B0F] dark:hover:text-white"
+                  )}
                 >
-                  <FileText className="w-3 h-3" />
-                  <span>Insert Knowledge Snippet</span>
+                  <Building2 className="w-2.5 h-2.5" />
+                  <span>Staff</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveSenderMode("customer")}
+                  className={cn(
+                    "px-2 py-0.5 rounded text-[10px] font-bold flex items-center gap-1 transition-all",
+                    activeSenderMode === "customer"
+                      ? "bg-emerald-600 text-white shadow-2xs"
+                      : "bg-[#F7F7F5] dark:bg-[#1A1A1E] text-[#6B6B73] hover:text-[#0B0B0F] dark:hover:text-white"
+                  )}
+                >
+                  <User className="w-2.5 h-2.5" />
+                  <span>{activeCustomer.name.split(" ")[0]} ({terminology.customer})</span>
                 </button>
               </div>
 
-              <div className="flex items-center gap-2">
-                <Input
-                  value={manualInputText}
-                  onChange={(e) => setManualInputText(e.target.value)}
-                  placeholder={
-                    activeSenderMode === "staff"
-                      ? ("Reply as " + industry.businessName + " Staff to " + activeCustomer.name + "...")
-                      : ("Type message as " + activeCustomer.name + "...")
-                  }
-                  className="h-9 text-xs flex-1 bg-[#F7F7F5] dark:bg-[#1A1A1E] border-[#E7E7E3] dark:border-[#27272A]"
-                />
-                <Button
-                  type="submit"
-                  variant={activeSenderMode === "staff" ? "brand" : "outline"}
-                  size="sm"
-                  disabled={!manualInputText.trim()}
-                  leftIcon={<Send className="w-3.5 h-3.5" />}
-                  className="h-9 text-xs shrink-0 font-bold"
-                >
-                  Send
-                </Button>
-              </div>
-            </form>
-          </div>
-
-          {/* DYNAMIC AI INSIGHTS & CRM ACTIONS PANEL (Right side on desktop) */}
-          <div className="w-full lg:w-72 xl:w-80 bg-white dark:bg-[#111114] p-4 sm:p-5 flex flex-col justify-between overflow-y-auto space-y-6 shrink-0">
-            <div className="space-y-5">
-              <div className="flex items-center justify-between border-b border-[#E7E7E3] dark:border-[#27272A] pb-3">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-brand-500" />
-                  <span className="text-xs font-mono uppercase tracking-wider font-bold text-[#0B0B0F] dark:text-white">
-                    AI INSIGHTS & CRM
-                  </span>
-                </div>
-                <span className="text-[10px] font-mono text-[#6B6B73] uppercase">
-                  {industry.name}
-                </span>
-              </div>
-
-              {/* Lead Stage Selector */}
-              {activeLead && (
-                <div className="space-y-1.5">
-                  <label className="text-[10px] font-mono uppercase tracking-wider text-[#6B6B73] block">
-                    Pipeline Stage:
-                  </label>
-                  <Select
-                    value={activeLead.status}
-                    onChange={(e) => handleUpdateStatus(e.target.value as LeadStatus)}
-                    className="h-8 text-xs font-bold"
-                  >
-                    {industry.leadStages.map((stage) => (
-                      <option key={stage.id} value={stage.id}>
-                        {stage.label}
-                      </option>
-                    ))}
-                    <option value="converted">🎉 Converted ({terminology.conversion})</option>
-                    <option value="lost">Lost Inquiry</option>
-                  </Select>
-                </div>
-              )}
-
-              {/* Lead Score & Valuation */}
-              <div className="p-4 rounded-2xl bg-[#F7F7F5] dark:bg-[#1A1A1E] border border-[#E7E7E3] dark:border-[#27272A] space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold text-[#6B6B73] dark:text-[#A1A1AA]">
-                    Lead Score
-                  </span>
-                  <button
-                    onClick={() => activeLead && setSelectedLeadForScoreModal(activeLead)}
-                    className="text-lg font-black text-red-600 dark:text-red-400 hover:underline cursor-pointer"
-                    title="Click for factor score breakdown"
-                  >
-                    🔥 {activeLead?.score || 88} / 100
-                  </button>
-                </div>
-
-                <div className="flex items-center justify-between border-t border-[#E7E7E3] dark:border-[#27272A] pt-2 text-xs">
-                  <span className="text-[#6B6B73]">Est. {terminology.valueLabel}</span>
-                  <strong className="text-emerald-600 dark:text-emerald-400">
-                    {formatCurrencyINR(activeLead?.estimated_value || 12000)}
-                  </strong>
-                </div>
-              </div>
-
-              {/* Dynamic Industry Custom Fields Matrix */}
-              <div className="space-y-2.5">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B6B73] block">
-                  Extracted Context
-                </span>
-
-                <div className="space-y-2 text-xs">
-                  <div className="p-2.5 rounded-xl bg-[#F7F7F5] dark:bg-[#1A1A1E] border border-[#E7E7E3] dark:border-[#27272A]">
-                    <span className="text-[10px] text-[#6B6B73] block uppercase">
-                      {terminology.serviceLabel}
-                    </span>
-                    <strong className="text-[#0B0B0F] dark:text-white text-xs block truncate mt-0.5">
-                      {activeLead?.treatment_type || activeConversation.intent || industry.services[0]?.name}
-                    </strong>
-                  </div>
-
-                  {industry.customFields.map((field) => (
-                    <div
-                      key={field.key}
-                      className="p-2.5 rounded-xl bg-[#F7F7F5] dark:bg-[#1A1A1E] border border-[#E7E7E3] dark:border-[#27272A]"
-                    >
-                      <span className="text-[10px] text-[#6B6B73] block uppercase">
-                        {field.label}
-                      </span>
-                      <span className="font-semibold text-[#0B0B0F] dark:text-white text-xs block mt-0.5">
-                        {activeCustomer.tags[0] || "Verified high-intent requirement"}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Quick CRM Direct Actions */}
-              <div className="space-y-2 pt-1">
-                <Button
-                  variant="brand"
-                  size="sm"
-                  onClick={() => setIsBookingModalOpen(true)}
-                  leftIcon={<Calendar className="w-3.5 h-3.5" />}
-                  className="w-full text-xs font-bold shadow-xs h-9"
-                >
-                  {terminology.appointmentAction}
-                </Button>
-
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setIsFollowupModalOpen(true)}
-                  leftIcon={<Clock className="w-3.5 h-3.5 text-indigo-500" />}
-                  className="w-full text-xs font-semibold h-9 border-[#E7E7E3] dark:border-[#27272A]"
-                >
-                  Schedule Follow-up
-                </Button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setIsQuickSnippetsOpen(true)}
+                className="text-[10px] text-brand-600 dark:text-brand-400 font-bold hover:underline flex items-center gap-1"
+              >
+                <FileText className="w-3 h-3" />
+                <span>Knowledge Snippets</span>
+              </button>
             </div>
 
-            {/* Bottom Industry Info */}
-            <div className="pt-4 border-t border-[#E7E7E3] dark:border-[#27272A] text-center">
-              <span className="text-[11px] text-[#6B6B73] block">
-                Workspace: <strong>{industry.businessName}</strong>
-              </span>
+            <div className="flex items-center gap-1.5">
+              <Input
+                value={manualInputText}
+                onChange={(e) => setManualInputText(e.target.value)}
+                placeholder={
+                  activeSenderMode === "staff"
+                    ? ("Reply as " + industry.businessName + " Staff...")
+                    : ("Type message as " + activeCustomer.name + "...")
+                }
+                className="h-8 text-xs flex-1 bg-[#F7F7F5] dark:bg-[#1A1A1E] border-[#E7E7E3] dark:border-[#27272A]"
+              />
+              <Button
+                type="submit"
+                variant={activeSenderMode === "staff" ? "brand" : "outline"}
+                size="sm"
+                disabled={!manualInputText.trim()}
+                leftIcon={<Send className="w-3 h-3" />}
+                className="h-8 text-xs px-3 shrink-0 font-bold"
+              >
+                Send
+              </Button>
             </div>
-          </div>
+          </form>
         </div>
       ) : (
         <div className="flex-1 flex items-center justify-center p-8 text-[#6B6B73] text-xs">
-          {"Select a " + terminology.customerSingularLower + " conversation from the left to start chatting."}
+          Select a conversation from the left to start chatting.
+        </div>
+      )}
+
+      {/* RIGHT PANEL: AI Insights & Lead Context (300px) */}
+      {activeConversation && activeCustomer && (
+        <div className="hidden lg:flex w-72 xl:w-80 bg-white dark:bg-[#111114] p-4 flex-col justify-between overflow-y-auto space-y-4 shrink-0 text-xs select-none">
+          <div className="space-y-4">
+            {/* Header */}
+            <div className="flex items-center justify-between border-b border-[#E7E7E3] dark:border-[#27272A] pb-2.5">
+              <div className="flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-brand-500" />
+                <span className="text-[11px] font-mono uppercase tracking-wider font-bold text-[#0B0B0F] dark:text-white">
+                  AI INSIGHTS & CRM
+                </span>
+              </div>
+              <span className="text-[10px] font-mono text-[#6B6B73] uppercase truncate max-w-[110px]">
+                {industry.name}
+              </span>
+            </div>
+
+            {/* Pipeline Stage Selector */}
+            {activeLead && (
+              <div className="space-y-1">
+                <label className="text-[10px] font-mono uppercase tracking-wider text-[#6B6B73] block">
+                  Pipeline Stage:
+                </label>
+                <Select
+                  value={activeLead.status}
+                  onChange={(e) => handleUpdateStatus(e.target.value as LeadStatus)}
+                  className="h-7 text-xs font-bold"
+                >
+                  {industry.leadStages.map((stage) => (
+                    <option key={stage.id} value={stage.id}>
+                      {stage.label}
+                    </option>
+                  ))}
+                  <option value="converted">🎉 Converted ({terminology.conversion})</option>
+                  <option value="lost">Lost Inquiry</option>
+                </Select>
+              </div>
+            )}
+
+            {/* Lead Score & Valuation Card */}
+            <div className="p-3 rounded-xl bg-[#F7F7F5] dark:bg-[#1A1A1E] border border-[#E7E7E3] dark:border-[#27272A] space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-semibold text-[#6B6B73] uppercase">
+                  Lead Score
+                </span>
+                <button
+                  onClick={() => activeLead && setSelectedLeadForScoreModal(activeLead)}
+                  className="text-base font-black text-red-600 dark:text-red-400 hover:underline cursor-pointer"
+                  title="Click to inspect 5-factor scoring weight"
+                >
+                  🔥 {activeLead?.score || 88} / 100
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between border-t border-[#E7E7E3]/80 dark:border-[#27272A] pt-1.5 text-xs">
+                <span className="text-[#6B6B73] text-[11px]">Est. {terminology.valueLabel}</span>
+                <strong className="text-emerald-600 dark:text-emerald-400 font-bold">
+                  {formatCurrencyINR(activeLead?.estimated_value || 12000)}
+                </strong>
+              </div>
+            </div>
+
+            {/* Dynamic Industry Custom Fields Matrix */}
+            <div className="space-y-2">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B6B73] block">
+                Extracted Context
+              </span>
+
+              <div className="space-y-1.5 text-xs">
+                <div className="p-2 rounded-lg bg-[#F7F7F5] dark:bg-[#1A1A1E] border border-[#E7E7E3] dark:border-[#27272A]">
+                  <span className="text-[9px] text-[#6B6B73] block uppercase font-mono">
+                    {terminology.serviceLabel}
+                  </span>
+                  <strong className="text-[#0B0B0F] dark:text-white text-xs block truncate mt-0.5">
+                    {activeLead?.treatment_type || activeConversation.intent || industry.services[0]?.name}
+                  </strong>
+                </div>
+
+                {industry.customFields.map((field, idx) => (
+                  <div
+                    key={field.key}
+                    className="p-2 rounded-lg bg-[#F7F7F5] dark:bg-[#1A1A1E] border border-[#E7E7E3] dark:border-[#27272A]"
+                  >
+                    <span className="text-[9px] text-[#6B6B73] block uppercase font-mono">
+                      {field.label}
+                    </span>
+                    <span className="font-semibold text-[#0B0B0F] dark:text-white text-[11px] block mt-0.5">
+                      {getContextualFieldValue(field.key, idx)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Quick CRM Direct Actions */}
+            <div className="space-y-1.5 pt-1">
+              <Button
+                variant="brand"
+                size="sm"
+                onClick={() => setIsBookingModalOpen(true)}
+                leftIcon={<Calendar className="w-3.5 h-3.5" />}
+                className="w-full text-xs font-bold shadow-xs h-8"
+              >
+                {terminology.appointmentAction}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setIsFollowupModalOpen(true)}
+                leftIcon={<Clock className="w-3.5 h-3.5 text-indigo-500" />}
+                className="w-full text-xs font-medium h-8 border-[#E7E7E3] dark:border-[#27272A]"
+              >
+                Schedule Follow-up
+              </Button>
+            </div>
+          </div>
+
+          <div className="pt-2 border-t border-[#E7E7E3] dark:border-[#27272A] text-center">
+            <span className="text-[10px] text-[#6B6B73] block">
+              Workspace: <strong>{industry.businessName}</strong>
+            </span>
+          </div>
         </div>
       )}
 
@@ -986,7 +1012,7 @@ export function InboxPage() {
             <Input
               value={bookingNotes}
               onChange={(e) => setBookingNotes(e.target.value)}
-              placeholder="e.g. VIP client requested senior specialist"
+              placeholder="e.g. VIP client requested package inclusions"
               className="h-9 text-xs"
             />
           </div>
