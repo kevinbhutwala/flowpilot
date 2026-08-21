@@ -47,6 +47,7 @@ interface DataState {
   };
   approveAndSendReply: (conversationId: string, text: string) => void;
   approveFollowup: (followupId: string, customMessage?: string) => void;
+  scheduleFollowup: (followupData: Omit<Followup, "id" | "organization_id" | "created_at">) => void;
   bookAppointment: (appointmentData: Omit<Appointment, "id" | "organization_id" | "created_at" | "updated_at">) => void;
   updateAppointmentStatus: (appointmentId: string, status: AppointmentStatus) => void;
   updateLeadStatus: (leadId: string, status: LeadStatus) => void;
@@ -247,6 +248,19 @@ export const useDataStore = create<DataState>()(
             recoveredRevenueTotal: state.recoveredRevenueTotal + (additionalRecovered || 5000),
           };
         });
+      },
+
+      scheduleFollowup: (followupData) => {
+        const newFollowup: Followup = {
+          ...followupData,
+          id: `fup-${Date.now()}`,
+          organization_id: get().organization.id,
+          created_at: new Date().toISOString(),
+        };
+
+        set((state) => ({
+          followups: [newFollowup, ...state.followups],
+        }));
       },
 
       bookAppointment: (appointmentData) => {

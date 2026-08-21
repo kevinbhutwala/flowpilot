@@ -14,12 +14,27 @@ import {
   Plus,
   Layers,
   ArrowRight,
+  Calendar,
+  Clock,
+  Check,
+  CheckCheck,
+  Paperclip,
+  Smile,
+  Copy,
+  DollarSign,
+  Tag,
+  Flame,
+  FileText,
+  HelpCircle,
+  MoreVertical,
+  CheckCircle,
 } from "lucide-react";
 import { useDataStore } from "@/stores/useDataStore";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Select } from "@/components/ui/select";
 import { Modal } from "@/components/ui/modal";
 import { ScoreBreakdownModal } from "@/components/common/ScoreBreakdownModal";
 import { useToast } from "@/components/feedback/ToastContext";
@@ -27,9 +42,11 @@ import {
   formatRelativeTime,
   getScoreDetails,
   formatCurrencyINR,
+  getLeadStatusConfig,
   cn,
 } from "@/lib/utils";
-import type { Lead, SenderType, Customer } from "@/types";
+import type { Lead, SenderType, Customer, LeadStatus } from "@/types";
+import confetti from "canvas-confetti";
 
 export function InboxPage() {
   const {
@@ -44,6 +61,9 @@ export function InboxPage() {
     generateAiReply,
     approveAndSendReply,
     startConversationWithCustomer,
+    bookAppointment,
+    scheduleFollowup,
+    updateLeadStatus,
     aiPreferences,
   } = useDataStore();
 
@@ -57,17 +77,33 @@ export function InboxPage() {
   const [activeSenderMode, setActiveSenderMode] = useState<"staff" | "customer">("staff");
   const [isCustomerTyping, setIsCustomerTyping] = useState<boolean>(false);
   const [mobileShowDetail, setMobileShowDetail] = useState<boolean>(false);
+  
+  // Modals
   const [isNewChatModalOpen, setIsNewChatModalOpen] = useState<boolean>(false);
   const [newChatSearch, setNewChatSearch] = useState<string>("");
-  
+  const [isBookingModalOpen, setIsBookingModalOpen] = useState<boolean>(false);
+  const [isFollowupModalOpen, setIsFollowupModalOpen] = useState<boolean>(false);
+  const [isQuickSnippetsOpen, setIsQuickSnippetsOpen] = useState<boolean>(false);
+  const [selectedLeadForScoreModal, setSelectedLeadForScoreModal] = useState<Lead | null>(null);
+
+  // Booking Form State
+  const [bookingService, setBookingService] = useState<string>(industry.services[0]?.name || "");
+  const [bookingDate, setBookingDate] = useState<string>(new Date(Date.now() + 86400000).toISOString().split("T")[0]);
+  const [bookingTime, setBookingTime] = useState<string>("11:00 AM");
+  const [bookingRevenue, setBookingRevenue] = useState<number>(industry.services[0]?.avgValue || 10000);
+  const [bookingNotes, setBookingNotes] = useState<string>("Scheduled via FlowPilot Live Chat");
+
+  // Follow-up Form State
+  const [followupDate, setFollowupDate] = useState<string>(new Date(Date.now() + 2 * 86400000).toISOString().split("T")[0]);
+  const [followupMessage, setFollowupMessage] = useState<string>("");
+  const [followupUrgency, setFollowupUrgency] = useState<"low" | "medium" | "high" | "urgent">("medium");
+
   // AI Suggestion State for active conversation
   const [aiSuggestionText, setAiSuggestionText] = useState<string>("");
   const [aiContextExplanation, setAiContextExplanation] = useState<string>("");
   const [aiIsSafe, setAiIsSafe] = useState<boolean>(true);
   const [isEditingAiSuggestion, setIsEditingAiSuggestion] = useState<boolean>(false);
   const [isGeneratingAi, setIsGeneratingAi] = useState<boolean>(false);
-
-  const [selectedLeadForScoreModal, setSelectedLeadForScoreModal] = useState<Lead | null>(null);
 
   // Active conversation object
   const activeConversation = conversations.find((c) => c.id === selectedConversationId) || conversations[0];
@@ -79,6 +115,14 @@ export function InboxPage() {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [activeMessages, isCustomerTyping]);
+
+  // Sync Booking form defaults on conversation / industry change
+  useEffect(() => {
+    if (industry.services.length > 0) {
+      setBookingService(industry.services[0].name);
+      setBookingRevenue(industry.services[0].avgValue);
+    }
+  }, [industry.id, selectedConversationId]);
 
   // Generate initial AI suggestion when conversation changes
   useEffect(() => {
@@ -158,7 +202,6 @@ export function InboxPage() {
     }
   };
 
-  // Simulate realistic client replying
   const handleSimulateCustomerReply = (customText?: string) => {
     if (!activeConversation) return;
     setIsCustomerTyping(true);
@@ -185,6 +228,79 @@ export function InboxPage() {
     }, 1000);
   };
 
+  // Direct Booking Handler
+  const handleConfirmBooking = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeCustomer || !activeConversation) return;
+
+    bookAppointment({
+      customer_id: activeCustomer.id,
+      title: `${bookingService} - ${activeCustomer.name}`,
+      treatment_type: bookingService,
+      start_time: `${bookingDate}T11:00:00Z`,
+      end_time: `${bookingDate}T12:00:00Z`,
+      status: "confirmed",
+      notes: bookingNotes,
+      estimated_revenue: Number(bookingRevenue) || 10000,
+    });
+
+    // Send confirmation message in chat
+    const confirmMsg = `Great news ${activeCustomer.name.split(" ")[0]}! Your ${terminology.appointment.toLowerCase()} for ${bookingService} has been confirmed for ${bookingDate} at ${bookingTime}. We have locked this slot for you.`;
+    sendMessage(activeConversation.id, confirmMsg, "staff");
+
+    setIsBookingModalOpen(false);
+    try {
+      confetti({ particleCount: 70, spread: 60, origin: { y: 0.7 } });
+    } catch {}
+
+    toast.success(
+      `${terminology.appointment} Confirmed!`,
+      `Scheduled ${bookingService} for ${activeCustomer.name} on ${bookingDate} (${formatCurrencyINR(bookingRevenue)}).`
+    );
+  };
+
+  // Direct Follow-up Scheduler Handler
+  const handleScheduleFollowup = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeCustomer || !activeConversation) return;
+
+    const defaultMsg = followupMessage.trim() || `Hi ${activeCustomer.name.split(" ")[0]}, following up regarding your ${industry.services[0]?.name} inquiry with ${industry.businessName}. Are you available this week?`;
+
+    scheduleFollowup({
+      customer_id: activeCustomer.id,
+      conversation_id: activeConversation.id,
+      lead_id: activeLead?.id,
+      scheduled_at: `${followupDate}T09:00:00Z`,
+      status: "pending",
+      suggested_message: defaultMsg,
+      urgency: followupUrgency,
+    });
+
+    setIsFollowupModalOpen(false);
+    toast.success("Follow-up Scheduled", `Reminder queued for ${activeCustomer.name} on ${followupDate}.`);
+  };
+
+  // Convert Lead Status Handler
+  const handleUpdateStatus = (newStatus: LeadStatus) => {
+    if (!activeLead) return;
+    updateLeadStatus(activeLead.id, newStatus);
+    if (newStatus === "converted") {
+      try {
+        confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
+      } catch {}
+      toast.success("Lead Converted! 🎉", `${activeCustomer.name} marked as converted!`);
+    } else {
+      toast.info("Status Updated", `Stage changed to ${newStatus.toUpperCase()}.`);
+    }
+  };
+
+  // Quick Snippet Insert
+  const insertSnippet = (snippet: string) => {
+    setManualInputText((prev) => (prev ? `${prev} ${snippet}` : snippet));
+    setIsQuickSnippetsOpen(false);
+    toast.info("Snippet Inserted", "Added text to chat input.");
+  };
+
   // Filter conversations
   const filteredConversations = conversations.filter((c) => {
     const cust = customers.find((custItem) => custItem.id === c.customer_id);
@@ -198,7 +314,6 @@ export function InboxPage() {
     return matchesSearch && matchesChannel;
   });
 
-  // Filter customers for new chat modal
   const filteredCustomersForNewChat = customers.filter(
     (c) =>
       c.name.toLowerCase().includes(newChatSearch.toLowerCase()) ||
@@ -207,7 +322,7 @@ export function InboxPage() {
   );
 
   return (
-    <div className="h-[calc(100vh-5.5rem)] flex flex-col md:flex-row bg-white dark:bg-[#111114] rounded-2xl border border-[#E7E7E3] dark:border-[#27272A] shadow-xs overflow-hidden animate-in fade-in duration-150 transition-colors">
+    <div className="h-[calc(100vh-8.5rem)] flex flex-col md:flex-row bg-white dark:bg-[#111114] rounded-2xl border border-[#E7E7E3] dark:border-[#27272A] shadow-xs overflow-hidden animate-in fade-in duration-150 transition-colors select-none">
       {/* LEFT PANEL: Conversation List */}
       <div
         className={cn(
@@ -363,8 +478,8 @@ export function InboxPage() {
           {/* Main Chat Area */}
           <div className="flex-1 flex flex-col h-full overflow-hidden border-r border-[#E7E7E3] dark:border-[#27272A]">
             {/* Conversation Header */}
-            <div className="p-3 sm:px-6 bg-white dark:bg-[#111114] border-b border-[#E7E7E3] dark:border-[#27272A] flex items-center justify-between shrink-0">
-              <div className="flex items-center gap-2 sm:gap-3">
+            <div className="p-3 sm:px-5 bg-white dark:bg-[#111114] border-b border-[#E7E7E3] dark:border-[#27272A] flex items-center justify-between shrink-0 gap-2">
+              <div className="flex items-center gap-2 sm:gap-3 min-w-0">
                 <button
                   onClick={() => setMobileShowDetail(false)}
                   className="md:hidden p-1.5 -ml-1 text-[#6B6B73] hover:text-[#0B0B0F] dark:hover:text-white rounded-lg hover:bg-slate-100 transition-colors"
@@ -377,20 +492,20 @@ export function InboxPage() {
                   <img
                     src={activeCustomer.avatar_url}
                     alt={activeCustomer.name}
-                    className="w-9 h-9 rounded-full object-cover ring-1 ring-[#E7E7E3] dark:ring-[#27272A]"
+                    className="w-9 h-9 rounded-full object-cover ring-1 ring-[#E7E7E3] dark:ring-[#27272A] shrink-0"
                   />
                 ) : (
-                  <div className="w-9 h-9 rounded-full bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-brand-400 font-bold text-xs flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-full bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-brand-400 font-bold text-xs flex items-center justify-center shrink-0">
                     {activeCustomer.name.charAt(0)}
                   </div>
                 )}
-                <div>
+                <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <h3 className="text-sm font-bold text-[#0B0B0F] dark:text-white">{activeCustomer.name}</h3>
+                    <h3 className="text-sm font-bold text-[#0B0B0F] dark:text-white truncate">{activeCustomer.name}</h3>
                     {activeLead && (
                       <button
                         onClick={() => setSelectedLeadForScoreModal(activeLead)}
-                        className="cursor-pointer"
+                        className="cursor-pointer shrink-0"
                         title="Inspect score breakdown"
                       >
                         <Badge variant="danger" size="sm">
@@ -399,26 +514,49 @@ export function InboxPage() {
                       </button>
                     )}
                   </div>
-                  <div className="flex items-center gap-2 text-[11px] text-[#6B6B73] dark:text-[#A1A1AA] mt-0.5">
+                  <div className="flex items-center gap-2 text-[11px] text-[#6B6B73] dark:text-[#A1A1AA] mt-0.5 truncate">
                     <span>{activeCustomer.phone}</span>
                     <span>•</span>
-                    <span className="font-semibold text-brand-500">
+                    <span className="font-semibold text-brand-500 truncate">
                       {activeConversation.intent || industry.services[0]?.name}
                     </span>
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              {/* Action Buttons Toolbar in Chat Header */}
+              <div className="flex items-center gap-1.5 shrink-0">
+                <Button
+                  variant="brand"
+                  size="sm"
+                  onClick={() => setIsBookingModalOpen(true)}
+                  leftIcon={<Calendar className="w-3.5 h-3.5" />}
+                  className="h-8 text-xs font-bold shadow-xs"
+                >
+                  <span className="hidden sm:inline">{terminology.appointmentAction}</span>
+                  <span className="sm:hidden">Book</span>
+                </Button>
+
                 <Button
                   variant="outline"
                   size="sm"
+                  onClick={() => setIsFollowupModalOpen(true)}
+                  leftIcon={<Clock className="w-3.5 h-3.5 text-indigo-500" />}
+                  className="h-8 text-xs font-medium border-[#E7E7E3] dark:border-[#27272A]"
+                  title="Schedule Follow-up reminder"
+                >
+                  <span className="hidden sm:inline">Follow-up</span>
+                </Button>
+
+                <Button
+                  variant="ghost"
+                  size="sm"
                   onClick={() => handleSimulateCustomerReply()}
                   leftIcon={<MessageCircle className="w-3.5 h-3.5 text-emerald-500" />}
-                  className="h-8 text-xs border-[#E7E7E3] dark:border-[#27272A] font-medium"
+                  className="h-8 text-xs"
+                  title="Simulate incoming reply"
                 >
-                  <span className="hidden sm:inline">Simulate {terminology.customer} Reply</span>
-                  <span className="sm:hidden">Simulate</span>
+                  <span className="hidden lg:inline">Simulate Reply</span>
                 </Button>
               </div>
             </div>
@@ -450,13 +588,16 @@ export function InboxPage() {
 
                     <div
                       className={cn(
-                        "max-w-xs sm:max-w-md md:max-w-lg rounded-2xl px-4 py-2.5 text-xs sm:text-sm leading-relaxed shadow-2xs",
+                        "max-w-xs sm:max-w-md md:max-w-lg rounded-2xl px-4 py-2.5 text-xs sm:text-sm leading-relaxed shadow-2xs relative group",
                         isCustomer
                           ? "bg-white dark:bg-[#111114] text-[#0B0B0F] dark:text-white border border-[#E7E7E3] dark:border-[#27272A] rounded-tl-xs"
                           : "bg-[#0B0B0F] dark:bg-white text-white dark:text-[#0B0B0F] rounded-tr-xs font-medium"
                       )}
                     >
                       {msg.content}
+                      <div className="mt-1 flex items-center justify-end gap-1 opacity-70 text-[10px]">
+                        {!isCustomer && <CheckCheck className="w-3 h-3 text-emerald-400" />}
+                      </div>
                     </div>
                   </div>
                 );
@@ -554,19 +695,31 @@ export function InboxPage() {
                 <span className="text-[10px] text-[#6B6B73]">
                   Business tone: <strong>{aiPreferences.tone}</strong>
                 </span>
-                <Button
-                  variant="brand"
-                  size="sm"
-                  onClick={handleApproveAndSendAi}
-                  leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}
-                  className="h-8 text-xs w-full sm:w-auto shadow-xs font-bold"
-                >
-                  Approve & Send
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setManualInputText(aiSuggestionText)}
+                    leftIcon={<Copy className="w-3.5 h-3.5" />}
+                    className="h-8 text-xs border-[#E7E7E3] dark:border-[#27272A]"
+                    title="Copy AI suggestion to manual input box"
+                  >
+                    Copy to Input
+                  </Button>
+                  <Button
+                    variant="brand"
+                    size="sm"
+                    onClick={handleApproveAndSendAi}
+                    leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}
+                    className="h-8 text-xs font-bold shadow-xs"
+                  >
+                    Approve & Send
+                  </Button>
+                </div>
               </div>
             </div>
 
-            {/* Interactive Chat Input Bar with Role Switcher */}
+            {/* Interactive Chat Input Bar with Role Switcher & Snippets */}
             <form onSubmit={handleSendManualMessage} className="p-3 bg-white dark:bg-[#111114] border-t border-[#E7E7E3] dark:border-[#27272A] space-y-2">
               <div className="flex items-center justify-between text-[11px]">
                 <div className="flex items-center gap-1">
@@ -599,9 +752,14 @@ export function InboxPage() {
                   </button>
                 </div>
 
-                <span className="text-[10px] text-[#6B6B73] hidden sm:inline">
-                  Press Enter to send
-                </span>
+                <button
+                  type="button"
+                  onClick={() => setIsQuickSnippetsOpen(true)}
+                  className="text-[11px] text-brand-600 dark:text-brand-400 font-bold hover:underline flex items-center gap-1"
+                >
+                  <FileText className="w-3 h-3" />
+                  <span>Insert Knowledge Snippet</span>
+                </button>
               </div>
 
               <div className="flex items-center gap-2">
@@ -629,14 +787,14 @@ export function InboxPage() {
             </form>
           </div>
 
-          {/* DYNAMIC AI INSIGHTS PANEL (Right side on desktop) */}
+          {/* DYNAMIC AI INSIGHTS & CRM ACTIONS PANEL (Right side on desktop) */}
           <div className="w-full lg:w-72 xl:w-80 bg-white dark:bg-[#111114] p-4 sm:p-5 flex flex-col justify-between overflow-y-auto space-y-6 shrink-0">
             <div className="space-y-5">
               <div className="flex items-center justify-between border-b border-[#E7E7E3] dark:border-[#27272A] pb-3">
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-brand-500" />
                   <span className="text-xs font-mono uppercase tracking-wider font-bold text-[#0B0B0F] dark:text-white">
-                    AI INSIGHTS
+                    AI INSIGHTS & CRM
                   </span>
                 </div>
                 <span className="text-[10px] font-mono text-[#6B6B73] uppercase">
@@ -644,15 +802,41 @@ export function InboxPage() {
                 </span>
               </div>
 
+              {/* Lead Stage Selector */}
+              {activeLead && (
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-mono uppercase tracking-wider text-[#6B6B73] block">
+                    Pipeline Stage:
+                  </label>
+                  <Select
+                    value={activeLead.status}
+                    onChange={(e) => handleUpdateStatus(e.target.value as LeadStatus)}
+                    className="h-8 text-xs font-bold"
+                  >
+                    {industry.leadStages.map((stage) => (
+                      <option key={stage.id} value={stage.id}>
+                        {stage.label}
+                      </option>
+                    ))}
+                    <option value="converted">🎉 Converted ({terminology.conversion})</option>
+                    <option value="lost">Lost Inquiry</option>
+                  </Select>
+                </div>
+              )}
+
               {/* Lead Score & Valuation */}
               <div className="p-4 rounded-2xl bg-[#F7F7F5] dark:bg-[#1A1A1E] border border-[#E7E7E3] dark:border-[#27272A] space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-semibold text-[#6B6B73] dark:text-[#A1A1AA]">
                     Lead Score
                   </span>
-                  <span className="text-lg font-black text-red-600 dark:text-red-400">
+                  <button
+                    onClick={() => activeLead && setSelectedLeadForScoreModal(activeLead)}
+                    className="text-lg font-black text-red-600 dark:text-red-400 hover:underline cursor-pointer"
+                    title="Click for factor score breakdown"
+                  >
                     🔥 {activeLead?.score || 88} / 100
-                  </span>
+                  </button>
                 </div>
 
                 <div className="flex items-center justify-between border-t border-[#E7E7E3] dark:border-[#27272A] pt-2 text-xs">
@@ -695,21 +879,34 @@ export function InboxPage() {
                 </div>
               </div>
 
-              {/* Recommended Operational Action */}
-              <div className="p-3.5 rounded-2xl bg-brand-50/50 dark:bg-brand-950/40 border border-brand-200 dark:border-brand-900 space-y-1.5">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400 block">
-                  RECOMMENDED ACTION
-                </span>
-                <p className="text-xs font-semibold text-[#0B0B0F] dark:text-white leading-relaxed">
-                  {terminology.appointmentAction + " & follow up within 2 hours to secure booking."}
-                </p>
+              {/* Quick CRM Direct Actions */}
+              <div className="space-y-2 pt-1">
+                <Button
+                  variant="brand"
+                  size="sm"
+                  onClick={() => setIsBookingModalOpen(true)}
+                  leftIcon={<Calendar className="w-3.5 h-3.5" />}
+                  className="w-full text-xs font-bold shadow-xs h-9"
+                >
+                  {terminology.appointmentAction}
+                </Button>
+
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setIsFollowupModalOpen(true)}
+                  leftIcon={<Clock className="w-3.5 h-3.5 text-indigo-500" />}
+                  className="w-full text-xs font-semibold h-9 border-[#E7E7E3] dark:border-[#27272A]"
+                >
+                  Schedule Follow-up
+                </Button>
               </div>
             </div>
 
-            {/* Bottom Industry Switch Link */}
+            {/* Bottom Industry Info */}
             <div className="pt-4 border-t border-[#E7E7E3] dark:border-[#27272A] text-center">
-              <span className="text-[11px] text-[#6B6B73] block mb-1">
-                Currently exploring: <strong>{industry.name}</strong>
+              <span className="text-[11px] text-[#6B6B73] block">
+                Workspace: <strong>{industry.businessName}</strong>
               </span>
             </div>
           </div>
@@ -719,6 +916,181 @@ export function InboxPage() {
           {"Select a " + terminology.customerSingularLower + " conversation from the left to start chatting."}
         </div>
       )}
+
+      {/* Modal: Direct Appointment Booking */}
+      <Modal
+        isOpen={isBookingModalOpen}
+        onClose={() => setIsBookingModalOpen(false)}
+        title={`${terminology.appointmentAction} - ${activeCustomer?.name}`}
+        description={`Schedule a confirmed ${terminology.appointment.toLowerCase()} directly into the calendar.`}
+      >
+        <form onSubmit={handleConfirmBooking} className="space-y-3.5 text-xs">
+          <div>
+            <label className="block font-bold text-[#0B0B0F] dark:text-white mb-1">
+              Select {terminology.serviceLabel} *
+            </label>
+            <Select
+              value={bookingService}
+              onChange={(e) => {
+                const srv = industry.services.find((s) => s.name === e.target.value);
+                setBookingService(e.target.value);
+                if (srv) setBookingRevenue(srv.avgValue);
+              }}
+              className="h-9 text-xs"
+            >
+              {industry.services.map((s) => (
+                <option key={s.id} value={s.name}>
+                  {s.name} ({formatCurrencyINR(s.avgValue)})
+                </option>
+              ))}
+            </Select>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block font-bold text-[#0B0B0F] dark:text-white mb-1">Date *</label>
+              <Input
+                type="date"
+                value={bookingDate}
+                onChange={(e) => setBookingDate(e.target.value)}
+                className="h-9 text-xs"
+                required
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-[#0B0B0F] dark:text-white mb-1">Time Slot *</label>
+              <Select value={bookingTime} onChange={(e) => setBookingTime(e.target.value)} className="h-9 text-xs">
+                <option value="10:00 AM">10:00 AM - 11:00 AM</option>
+                <option value="11:30 AM">11:30 AM - 12:30 PM</option>
+                <option value="02:00 PM">02:00 PM - 03:00 PM</option>
+                <option value="04:30 PM">04:30 PM - 05:30 PM</option>
+                <option value="06:00 PM">06:00 PM - 07:00 PM</option>
+              </Select>
+            </div>
+          </div>
+
+          <div>
+            <label className="block font-bold text-[#0B0B0F] dark:text-white mb-1">
+              Estimated Deal Value (INR)
+            </label>
+            <Input
+              type="number"
+              value={bookingRevenue}
+              onChange={(e) => setBookingRevenue(Number(e.target.value))}
+              className="h-9 text-xs font-mono"
+            />
+          </div>
+
+          <div>
+            <label className="block font-bold text-[#0B0B0F] dark:text-white mb-1">Notes</label>
+            <Input
+              value={bookingNotes}
+              onChange={(e) => setBookingNotes(e.target.value)}
+              placeholder="e.g. VIP client requested senior specialist"
+              className="h-9 text-xs"
+            />
+          </div>
+
+          <div className="flex justify-end gap-2 pt-3">
+            <Button variant="ghost" size="sm" onClick={() => setIsBookingModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="brand" size="sm" type="submit" className="font-bold shadow-xs">
+              Confirm & Book Slot
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Modal: Schedule Follow-up */}
+      <Modal
+        isOpen={isFollowupModalOpen}
+        onClose={() => setIsFollowupModalOpen(false)}
+        title={`Schedule Follow-up Reminder - ${activeCustomer?.name}`}
+        description="Queue an automated staff follow-up reminder to re-engage this inquiry."
+      >
+        <form onSubmit={handleScheduleFollowup} className="space-y-3.5 text-xs">
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block font-bold text-[#0B0B0F] dark:text-white mb-1">Follow-up Date *</label>
+              <Input
+                type="date"
+                value={followupDate}
+                onChange={(e) => setFollowupDate(e.target.value)}
+                className="h-9 text-xs"
+                required
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-[#0B0B0F] dark:text-white mb-1">Urgency Priority</label>
+              <Select value={followupUrgency} onChange={(e) => setFollowupUrgency(e.target.value as any)} className="h-9 text-xs">
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+                <option value="urgent">Urgent</option>
+              </Select>
+            </div>
+          </div>
+
+          <div>
+            <label className="block font-bold text-[#0B0B0F] dark:text-white mb-1">
+              Custom Re-engagement Message Template
+            </label>
+            <Textarea
+              value={followupMessage}
+              onChange={(e) => setFollowupMessage(e.target.value)}
+              placeholder={`Hi ${activeCustomer?.name.split(" ")[0]}, following up regarding your ${industry.services[0]?.name} inquiry...`}
+              className="h-24 text-xs"
+            />
+          </div>
+
+          <div className="flex justify-end gap-2 pt-3">
+            <Button variant="ghost" size="sm" onClick={() => setIsFollowupModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="brand" size="sm" type="submit" className="font-bold shadow-xs">
+              Save Follow-up Reminder
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Modal: Quick Knowledge Snippets */}
+      <Modal
+        isOpen={isQuickSnippetsOpen}
+        onClose={() => setIsQuickSnippetsOpen(false)}
+        title="Knowledge Snippets & Quick Replies"
+        description="Click any snippet to instantly insert into your chat message box."
+      >
+        <div className="space-y-2.5 text-xs">
+          <div className="space-y-1.5">
+            <span className="font-bold text-[#0B0B0F] dark:text-white block">Service Packages & Rates</span>
+            <div className="grid grid-cols-1 gap-2">
+              {industry.services.map((srv) => (
+                <button
+                  key={srv.id}
+                  onClick={() => insertSnippet(`Our ${srv.name} is priced at ${formatCurrencyINR(srv.avgValue)} with full inclusions.`)}
+                  className="p-2.5 rounded-xl bg-[#F7F7F5] dark:bg-[#1A1A1E] border border-[#E7E7E3] dark:border-[#27272A] hover:border-brand-500 text-left transition-all flex items-center justify-between"
+                >
+                  <span className="font-medium text-[#0B0B0F] dark:text-white">{srv.name}</span>
+                  <strong className="text-emerald-600">{formatCurrencyINR(srv.avgValue)}</strong>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-1.5 pt-2">
+            <span className="font-bold text-[#0B0B0F] dark:text-white block">Operating Hours & Location</span>
+            <button
+              onClick={() => insertSnippet(`Our location is ${industry.seedDataset.organization.address || "Main City Center"}. Operating hours are 10:00 AM to 8:00 PM Monday through Saturday.`)}
+              className="w-full p-2.5 rounded-xl bg-[#F7F7F5] dark:bg-[#1A1A1E] border border-[#E7E7E3] dark:border-[#27272A] hover:border-brand-500 text-left transition-all"
+            >
+              <span className="font-medium text-[#0B0B0F] dark:text-white block">Address & Hours</span>
+              <span className="text-[11px] text-[#6B6B73]">Insert location address and hours</span>
+            </button>
+          </div>
+        </div>
+      </Modal>
 
       {/* Modal: Start New Chat */}
       <Modal
