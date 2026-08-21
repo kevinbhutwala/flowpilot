@@ -38,10 +38,15 @@ import { SectionHeading } from '@/components/motion/SectionHeading';
 import { PRICING_TIERS } from '@/constants';
 import { formatCurrencyINR, cn } from '@/lib/utils';
 import { useAuthStore } from '@/stores/useAuthStore';
+import { useDataStore } from '@/stores/useDataStore';
+import { useToast } from '@/components/feedback/ToastContext';
+import { IndustryCardGrid } from '@/components/common/IndustryCardGrid';
 
 export function LandingPage() {
   const navigate = useNavigate();
   const { enableDemoMode } = useAuthStore();
+  const { setIndustry, currentIndustryId } = useDataStore();
+  const toast = useToast();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   // Interactive Follow-up State
@@ -60,6 +65,17 @@ export function LandingPage() {
   const estimatedLostLeads = Math.round(inquiriesPerMonth * 0.22);
   const estimatedRecoverableLeads = Math.round(estimatedLostLeads * 0.45);
   const monthlyRecoveredRevenue = estimatedRecoverableLeads * avgTicketValue;
+
+  
+  const handleSelectIndustry = (ind: any) => {
+    setIndustry(ind.id);
+    enableDemoMode();
+    navigate("/app/dashboard");
+    toast.success(
+      `Loaded ${ind.name} Demo`,
+      `Configured workspace for ${ind.businessName} with realistic conversations.`
+    );
+  };
 
   const handleLaunchDemo = () => {
     enableDemoMode();
@@ -91,6 +107,7 @@ export function LandingPage() {
 
           {/* Desktop Nav */}
           <nav className="hidden md:flex items-center gap-8 text-xs font-medium text-[#6B6B73] dark:text-[#A1A1AA]">
+            <a href="#industries" className="hover:text-[#0B0B0F] dark:hover:text-white transition-colors font-semibold text-brand-600 dark:text-brand-400">Explore Industries</a>
             <a href="#problem" className="hover:text-[#0B0B0F] dark:hover:text-white transition-colors">The Problem</a>
             <a href="#intelligence" className="hover:text-[#0B0B0F] dark:hover:text-white transition-colors">Intelligence</a>
             <a href="#scoring" className="hover:text-[#0B0B0F] dark:hover:text-white transition-colors">Lead Scoring</a>
@@ -273,6 +290,54 @@ export function LandingPage() {
             </div>
           </div>
         </ScrollReveal>
+      </section>
+
+      
+      {/* ─────────────────────────────────────────────────────────────
+          SECTION — EXPLORE FLOWPILOT FOR YOUR BUSINESS (12 INDUSTRIES)
+      ───────────────────────────────────────────────────────────── */}
+      <section id="industries" className="py-20 sm:py-28 px-6 lg:px-12 max-w-7xl mx-auto border-t border-[#E7E7E3] dark:border-[#27272A]">
+        <div className="space-y-12">
+          <div className="max-w-3xl space-y-4">
+            <span className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-brand-600 dark:text-brand-400 font-bold bg-brand-50 dark:bg-brand-950/60 px-2.5 py-1 rounded-full border border-brand-200 dark:border-brand-800">
+              <Sparkles className="w-3.5 h-3.5" />
+              MULTI-INDUSTRY INTERACTIVE WORKSPACE
+            </span>
+            <h2 className="heading-section font-extrabold text-[#0B0B0F] dark:text-white tracking-tight">
+              Explore FlowPilot for your business
+            </h2>
+            <p className="text-base sm:text-lg text-[#6B6B73] dark:text-[#A1A1AA] leading-relaxed">
+              See how FlowPilot understands customer conversations, identifies opportunities, and helps businesses convert more leads across different industries.
+            </p>
+          </div>
+
+          {/* 12 Industry Cards Grid */}
+          <IndustryCardGrid
+            currentIndustryId={currentIndustryId}
+            onSelectIndustry={handleSelectIndustry}
+          />
+
+          {/* Direct CTA */}
+          <div className="p-6 rounded-2xl bg-white dark:bg-[#111114] border border-[#E7E7E3] dark:border-[#27272A] shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+              <h4 className="text-sm font-bold text-[#0B0B0F] dark:text-white">
+                Ready to explore customized conversations for your business?
+              </h4>
+              <p className="text-xs text-[#6B6B73] dark:text-[#A1A1AA] mt-0.5">
+                Click any industry card above to instantly load live interactive chats, AI score breakdowns, and booking pipelines.
+              </p>
+            </div>
+            <Button
+              variant="brand"
+              size="sm"
+              onClick={handleLaunchDemo}
+              className="text-xs font-bold shadow-xs shrink-0"
+              rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
+            >
+              Open Interactive Demo
+            </Button>
+          </div>
+        </div>
       </section>
 
       {/* ─────────────────────────────────────────────────────────────

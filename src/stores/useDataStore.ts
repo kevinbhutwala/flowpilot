@@ -1,5 +1,5 @@
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
 import type {
   Organization,
   Customer,
@@ -14,21 +14,15 @@ import type {
   LeadStatus,
   FollowupStatus,
   AppointmentStatus,
-} from '@/types';
-import {
-  SEED_ORGANIZATION,
-  SEED_CUSTOMERS,
-  SEED_CONVERSATIONS,
-  SEED_MESSAGES,
-  SEED_LEADS,
-  SEED_FOLLOWUPS,
-  SEED_APPOINTMENTS,
-  SEED_ANALYTICS,
-} from '@/services/data/seedData';
-import { DEFAULT_AI_PREFERENCES } from '@/constants';
-import { aiService } from '@/services/ai/AIService';
+} from "@/types";
+import type { IndustryConfig } from "@/types/industry";
+import { ALL_INDUSTRIES, DEFAULT_INDUSTRY, getIndustryConfig } from "@/config/industries";
+import { DEFAULT_AI_PREFERENCES } from "@/constants";
+import { aiService } from "@/services/ai/AIService";
 
 interface DataState {
+  currentIndustryId: string;
+  industry: IndustryConfig;
   organization: Organization;
   customers: Customer[];
   conversations: Conversation[];
@@ -42,8 +36,9 @@ interface DataState {
   recoveredRevenueTotal: number;
 
   // Actions
+  setIndustry: (industryId: string) => void;
   setSelectedConversationId: (id: string | null) => void;
-  sendMessage: (conversationId: string, content: string, senderType?: 'staff' | 'customer' | 'ai') => void;
+  sendMessage: (conversationId: string, content: string, senderType?: "staff" | "customer" | "ai") => void;
   generateAiReply: (conversationId: string) => {
     reply: string;
     explanation: string;
@@ -52,10 +47,10 @@ interface DataState {
   };
   approveAndSendReply: (conversationId: string, text: string) => void;
   approveFollowup: (followupId: string, customMessage?: string) => void;
-  bookAppointment: (appointmentData: Omit<Appointment, 'id' | 'organization_id' | 'created_at' | 'updated_at'>) => void;
+  bookAppointment: (appointmentData: Omit<Appointment, "id" | "organization_id" | "created_at" | "updated_at">) => void;
   updateAppointmentStatus: (appointmentId: string, status: AppointmentStatus) => void;
   updateLeadStatus: (leadId: string, status: LeadStatus) => void;
-  addCustomer: (customerData: Omit<Customer, 'id' | 'organization_id' | 'created_at' | 'updated_at'>) => { customer: Customer; conversation: Conversation };
+  addCustomer: (customerData: Omit<Customer, "id" | "organization_id" | "created_at" | "updated_at">) => { customer: Customer; conversation: Conversation };
   startConversationWithCustomer: (customerId: string, initialMessage?: string) => Conversation;
   updateCustomer: (customerId: string, patch: Partial<Customer>) => void;
   updateAiPreferences: (patch: Partial<AIPreferences>) => void;
@@ -63,29 +58,49 @@ interface DataState {
   resetDemoData: () => void;
 }
 
-// Group initial messages by conversation ID
-const initialMessagesMap: Record<string, Message[]> = {};
-SEED_MESSAGES.forEach((msg) => {
-  if (!initialMessagesMap[msg.conversation_id]) {
-    initialMessagesMap[msg.conversation_id] = [];
-  }
-  initialMessagesMap[msg.conversation_id].push(msg);
-});
-
 export const useDataStore = create<DataState>()(
   persist(
     (set, get) => ({
-      organization: SEED_ORGANIZATION,
-      customers: SEED_CUSTOMERS,
-      conversations: SEED_CONVERSATIONS,
-      messages: initialMessagesMap,
-      leads: SEED_LEADS,
-      followups: SEED_FOLLOWUPS,
-      appointments: SEED_APPOINTMENTS,
+      currentIndustryId: DEFAULT_INDUSTRY.id,
+      industry: DEFAULT_INDUSTRY,
+      organization: DEFAULT_INDUSTRY.seedDataset.organization,
+      customers: DEFAULT_INDUSTRY.seedDataset.customers,
+      conversations: DEFAULT_INDUSTRY.seedDataset.conversations,
+      messages: DEFAULT_INDUSTRY.seedDataset.messages,
+      leads: DEFAULT_INDUSTRY.seedDataset.leads,
+      followups: DEFAULT_INDUSTRY.seedDataset.followups,
+      appointments: DEFAULT_INDUSTRY.seedDataset.appointments,
       aiActions: [],
-      aiPreferences: DEFAULT_AI_PREFERENCES,
-      selectedConversationId: SEED_CONVERSATIONS[0]?.id || null,
-      recoveredRevenueTotal: SEED_ANALYTICS.revenueRecovered,
+      aiPreferences: {
+        ...DEFAULT_AI_PREFERENCES,
+        clinicName: DEFAULT_INDUSTRY.businessName,
+      },
+      selectedConversationId: DEFAULT_INDUSTRY.seedDataset.conversations[0]?.id || null,
+      recoveredRevenueTotal: DEFAULT_INDUSTRY.seedDataset.revenueRecovered,
+
+      setIndustry: (industryId: string) => {
+        const targetInd = getIndustryConfig(industryId);
+        const seed = targetInd.seedDataset;
+
+        set({
+          currentIndustryId: targetInd.id,
+          industry: targetInd,
+          organization: seed.organization,
+          customers: seed.customers,
+          conversations: seed.conversations,
+          messages: { ...seed.messages },
+          leads: seed.leads,
+          followups: seed.followups,
+          appointments: seed.appointments,
+          aiActions: [],
+          aiPreferences: {
+            ...get().aiPreferences,
+            clinicName: targetInd.businessName,
+          },
+          selectedConversationId: seed.conversations[0]?.id || null,
+          recoveredRevenueTotal: seed.revenueRecovered,
+        });
+      },
 
       setSelectedConversationId: (id) => {
         set((state) => {
@@ -99,29 +114,30 @@ export const useDataStore = create<DataState>()(
         });
       },
 
-      sendMessage: (conversationId, content, senderType = 'staff') => {
+      sendMessage: (conversationId, content, senderType = "staff") => {
+        const state = get();
         const newMessage: Message = {
           id: `msg-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
-          organization_id: get().organization.id,
+          organization_id: state.organization.id,
           conversation_id: conversationId,
           sender_type: senderType,
           content,
-          message_type: 'text',
-          ai_generated: senderType === 'ai',
+          message_type: "text",
+          ai_generated: senderType === "ai",
           created_at: new Date().toISOString(),
         };
 
-        set((state) => {
-          const currentMsgs = state.messages[conversationId] || [];
+        set((s) => {
+          const currentMsgs = s.messages[conversationId] || [];
           const updatedMsgs = [...currentMsgs, newMessage];
 
-          const updatedConversations = state.conversations.map((conv) => {
+          const updatedConversations = s.conversations.map((conv) => {
             if (conv.id === conversationId) {
               return {
                 ...conv,
                 last_message_at: newMessage.created_at,
-                summary: senderType === 'customer' ? content : conv.summary,
-                unread_count: senderType === 'customer' ? (conv.unread_count || 0) + 1 : 0,
+                summary: senderType === "customer" ? content : conv.summary,
+                unread_count: senderType === "customer" ? (conv.unread_count || 0) + 1 : 0,
               };
             }
             return conv;
@@ -129,7 +145,7 @@ export const useDataStore = create<DataState>()(
 
           return {
             messages: {
-              ...state.messages,
+              ...s.messages,
               [conversationId]: updatedMsgs,
             },
             conversations: updatedConversations,
@@ -143,17 +159,17 @@ export const useDataStore = create<DataState>()(
         const customer = state.customers.find((c) => c.id === conv?.customer_id) || state.customers[0];
         const msgs = state.messages[conversationId] || [];
 
-        const analysis = aiService.generateReply(customer, msgs, state.aiPreferences);
+        const analysis = aiService.generateReply(customer, msgs, state.aiPreferences, state.industry);
 
         const newAction: AIAction = {
           id: `act-${Date.now()}`,
           organization_id: state.organization.id,
           conversation_id: conversationId,
           customer_id: customer.id,
-          action_type: 'reply_generated',
+          action_type: "reply_generated",
           input_data: { lastMessage: msgs[msgs.length - 1]?.content },
           output_data: analysis,
-          status: 'suggested',
+          status: "suggested",
           created_at: new Date().toISOString(),
         };
 
@@ -168,13 +184,12 @@ export const useDataStore = create<DataState>()(
       },
 
       approveAndSendReply: (conversationId, text) => {
-        get().sendMessage(conversationId, text, 'staff');
+        get().sendMessage(conversationId, text, "staff");
 
-        // Log action approval
         set((state) => {
           const updatedActions = state.aiActions.map((a) =>
-            a.conversation_id === conversationId && a.status === 'suggested'
-              ? { ...a, status: 'approved' as const }
+            a.conversation_id === conversationId && a.status === "suggested"
+              ? { ...a, status: "approved" as const }
               : a
           );
           return { aiActions: updatedActions };
@@ -190,7 +205,7 @@ export const useDataStore = create<DataState>()(
             if (f.id === followupId) {
               return {
                 ...f,
-                status: 'sent' as const,
+                status: "sent" as const,
                 sent_at: new Date().toISOString(),
                 suggested_message: customMessage || f.suggested_message,
               };
@@ -198,15 +213,14 @@ export const useDataStore = create<DataState>()(
             return f;
           });
 
-          // Insert into conversation messages if conversation exists
           if (targetFup.conversation_id) {
             const fupMsg: Message = {
               id: `msg-fup-${Date.now()}`,
               organization_id: state.organization.id,
               conversation_id: targetFup.conversation_id,
-              sender_type: 'staff',
+              sender_type: "staff",
               content: customMessage || targetFup.suggested_message,
-              message_type: 'text',
+              message_type: "text",
               ai_generated: true,
               created_at: new Date().toISOString(),
             };
@@ -214,14 +228,13 @@ export const useDataStore = create<DataState>()(
             state.messages[targetFup.conversation_id] = [...currentMsgs, fupMsg];
           }
 
-          // If this follow-up had an associated lead, update lead status & increment recovered revenue
           let additionalRecovered = 0;
           const updatedLeads = state.leads.map((lead) => {
             if (lead.id === targetFup.lead_id) {
               additionalRecovered += Math.round(lead.estimated_value * 0.5);
               return {
                 ...lead,
-                status: 'contacted' as const,
+                status: "contacted" as const,
                 reason_at_risk: null,
               };
             }
@@ -248,7 +261,7 @@ export const useDataStore = create<DataState>()(
         set((state) => {
           const updatedLeads = state.leads.map((l) =>
             l.customer_id === appointmentData.customer_id
-              ? { ...l, status: 'appointment_booked' as const }
+              ? { ...l, status: "appointment_booked" as const }
               : l
           );
 
@@ -286,17 +299,17 @@ export const useDataStore = create<DataState>()(
 
         const targetCust = state.customers.find((c) => c.id === customerId);
         const convId = `conv-${Date.now()}`;
-        const firstMessageContent = initialMessage || targetCust?.notes || 'Hi, I would like to inquire about available appointment slots at your clinic.';
+        const firstMessageContent = initialMessage || targetCust?.notes || `Hi, I would like to inquire about ${state.industry.services[0]?.name || "services"}.`;
 
         const newConv: Conversation = {
           id: convId,
           organization_id: state.organization.id,
           customer_id: customerId,
-          channel: 'whatsapp',
-          status: 'open',
-          priority: 'high',
-          lead_score: 82,
-          intent: targetCust?.notes || 'Dental Consultation',
+          channel: "whatsapp",
+          status: "open",
+          priority: "high",
+          lead_score: 85,
+          intent: targetCust?.notes || state.industry.services[0]?.name || "General Inquiry",
           summary: firstMessageContent,
           last_message_at: new Date().toISOString(),
           unread_count: 1,
@@ -308,9 +321,9 @@ export const useDataStore = create<DataState>()(
           id: `msg-${Date.now()}`,
           organization_id: state.organization.id,
           conversation_id: convId,
-          sender_type: 'customer',
+          sender_type: "customer",
           content: firstMessageContent,
-          message_type: 'text',
+          message_type: "text",
           ai_generated: false,
           created_at: new Date().toISOString(),
         };
@@ -320,13 +333,13 @@ export const useDataStore = create<DataState>()(
           organization_id: state.organization.id,
           customer_id: customerId,
           conversation_id: convId,
-          status: 'new',
-          score: 82,
-          intent: targetCust?.notes || 'Dental Consultation',
-          treatment_type: 'Consultation & Checkup',
-          estimated_value: 8500,
-          probability: 75,
-          source: 'WhatsApp',
+          status: "new",
+          score: 85,
+          intent: targetCust?.notes || state.industry.services[0]?.name || "General Inquiry",
+          treatment_type: state.industry.services[0]?.name || "General Inquiry",
+          estimated_value: state.industry.services[0]?.avgValue || 8500,
+          probability: 80,
+          source: "WhatsApp",
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
         };
@@ -357,17 +370,17 @@ export const useDataStore = create<DataState>()(
           updated_at: new Date().toISOString(),
         };
 
-        const firstMessageContent = customerData.notes || 'Hi, I would like to inquire about available appointment slots at your clinic.';
+        const firstMessageContent = customerData.notes || `Hi, I would like to inquire about ${state.industry.services[0]?.name || "services"}.`;
 
         const newConv: Conversation = {
           id: convId,
           organization_id: state.organization.id,
           customer_id: custId,
-          channel: 'whatsapp',
-          status: 'open',
-          priority: 'high',
+          channel: "whatsapp",
+          status: "open",
+          priority: "high",
           lead_score: 85,
-          intent: customerData.notes || 'New Patient Inquiry',
+          intent: customerData.notes || state.industry.services[0]?.name || "New Inquiry",
           summary: firstMessageContent,
           last_message_at: new Date().toISOString(),
           unread_count: 1,
@@ -379,9 +392,9 @@ export const useDataStore = create<DataState>()(
           id: `msg-${Date.now()}`,
           organization_id: state.organization.id,
           conversation_id: convId,
-          sender_type: 'customer',
+          sender_type: "customer",
           content: firstMessageContent,
-          message_type: 'text',
+          message_type: "text",
           ai_generated: false,
           created_at: new Date().toISOString(),
         };
@@ -391,13 +404,13 @@ export const useDataStore = create<DataState>()(
           organization_id: state.organization.id,
           customer_id: custId,
           conversation_id: convId,
-          status: 'new',
+          status: "new",
           score: 85,
-          intent: customerData.notes || 'Dental Consultation',
-          treatment_type: 'General Dentistry',
-          estimated_value: 8500,
+          intent: customerData.notes || state.industry.services[0]?.name || "New Inquiry",
+          treatment_type: state.industry.services[0]?.name || "Service Inquiry",
+          estimated_value: state.industry.services[0]?.avgValue || 8500,
           probability: 80,
-          source: 'WhatsApp',
+          source: "WhatsApp",
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
         };
@@ -437,21 +450,26 @@ export const useDataStore = create<DataState>()(
       },
 
       resetDemoData: () => {
+        const state = get();
+        const ind = getIndustryConfig(state.currentIndustryId);
+        const seed = ind.seedDataset;
+
         set({
-          organization: SEED_ORGANIZATION,
-          customers: SEED_CUSTOMERS,
-          conversations: SEED_CONVERSATIONS,
-          messages: initialMessagesMap,
-          leads: SEED_LEADS,
-          followups: SEED_FOLLOWUPS,
-          appointments: SEED_APPOINTMENTS,
-          recoveredRevenueTotal: SEED_ANALYTICS.revenueRecovered,
-          selectedConversationId: SEED_CONVERSATIONS[0]?.id || null,
+          industry: ind,
+          organization: seed.organization,
+          customers: seed.customers,
+          conversations: seed.conversations,
+          messages: { ...seed.messages },
+          leads: seed.leads,
+          followups: seed.followups,
+          appointments: seed.appointments,
+          recoveredRevenueTotal: seed.revenueRecovered,
+          selectedConversationId: seed.conversations[0]?.id || null,
         });
       },
     }),
     {
-      name: 'flowpilot_data_storage',
+      name: "flowpilot_data_storage_v2",
     }
   )
 );

@@ -1,252 +1,237 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Search,
-  ChevronRight,
+  Flame,
+  Filter,
+  ArrowUpDown,
+  Phone,
   MessageSquare,
-} from 'lucide-react';
-import { useDataStore } from '@/stores/useDataStore';
-import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
-import { Select } from '@/components/ui/select';
-import { ScoreBreakdownModal } from '@/components/common/ScoreBreakdownModal';
-import {
-  formatCurrencyINR,
-  formatRelativeTime,
-  getScoreDetails,
-  getLeadStatusConfig,
-  cn,
-} from '@/lib/utils';
-import type { Lead, LeadStatus } from '@/types';
+  Sparkles,
+  Calendar,
+  AlertCircle,
+} from "lucide-react";
+import { useDataStore } from "@/stores/useDataStore";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { ScoreBreakdownModal } from "@/components/common/ScoreBreakdownModal";
+import { formatCurrencyINR, getScoreDetails, getLeadStatusConfig, cn } from "@/lib/utils";
+import type { Lead, LeadStatus } from "@/types";
 
 export function LeadsPage() {
   const navigate = useNavigate();
-  const { leads, customers, updateLeadStatus, setSelectedConversationId } = useDataStore();
+  const { industry, leads, customers, setSelectedConversationId, updateLeadStatus } = useDataStore();
+  const terminology = industry.terminology;
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [scoreTierFilter, setScoreTierFilter] = useState<string>('all');
-  const [selectedLeadForScoreModal, setSelectedLeadForScoreModal] = useState<Lead | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [sortBy, setSortBy] = useState<"score" | "value" | "recent">("score");
+  const [selectedLeadForScore, setSelectedLeadForScore] = useState<Lead | null>(null);
+
+  const filteredLeads = leads
+    .filter((lead) => {
+      const cust = customers.find((c) => c.id === lead.customer_id);
+      const matchesSearch =
+        cust?.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        lead.intent?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        lead.treatment_type?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        cust?.phone.includes(searchQuery);
+
+      const matchesStatus = statusFilter === "all" || lead.status === statusFilter;
+      return matchesSearch && matchesStatus;
+    })
+    .sort((a, b) => {
+      if (sortBy === "score") return b.score - a.score;
+      if (sortBy === "value") return b.estimated_value - a.estimated_value;
+      return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+    });
 
   const handleOpenChat = (lead: Lead) => {
     if (lead.conversation_id) {
       setSelectedConversationId(lead.conversation_id);
-      navigate('/app/inbox');
+      navigate("/app/inbox");
     }
   };
 
-  const filteredLeads = leads.filter((lead) => {
-    const cust = customers.find((c) => c.id === lead.customer_id);
-    const matchesSearch =
-      cust?.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      lead.treatment_type?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      lead.intent?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      cust?.phone.includes(searchQuery);
-
-    const matchesStatus = statusFilter === 'all' || lead.status === statusFilter;
-
-    let matchesScoreTier = true;
-    if (scoreTierFilter === 'hot') matchesScoreTier = lead.score >= 80;
-    else if (scoreTierFilter === 'warm') matchesScoreTier = lead.score >= 60 && lead.score < 80;
-    else if (scoreTierFilter === 'cold') matchesScoreTier = lead.score < 60;
-
-    return matchesSearch && matchesStatus && matchesScoreTier;
-  });
-
   return (
-    <div className="space-y-6 max-w-7xl mx-auto animate-in fade-in duration-200">
+    <div className="space-y-6 max-w-7xl mx-auto py-2 animate-in fade-in duration-150">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E7E7E3] dark:border-[#27272A] pb-5">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B0B0F] dark:text-white tracking-tight">
-              Priority Leads
-            </h1>
-            <Badge variant="brand" size="sm">
-              {leads.length} Tracked
-            </Badge>
-          </div>
-          <p className="text-xs sm:text-sm text-[#6B6B73] dark:text-[#A1A1AA] mt-1">
-            Quantified intent scoring across procedure inquiries, booking timeline, and estimated value.
+          <span className="text-xs font-mono uppercase tracking-widest text-[#6B6B73] dark:text-[#A1A1AA]">
+            {"PIPELINE MANAGEMENT • " + industry.name.toUpperCase()}
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B0B0F] dark:text-white tracking-tight mt-1">
+            {"Priority " + terminology.customers}
+          </h1>
+          <p className="text-xs sm:text-sm text-[#6B6B73] dark:text-[#A1A1AA] mt-0.5">
+            {"Transparently scored by AI based on " + terminology.serviceLabel.toLowerCase() + " intent, appointment readiness, and budget."}
           </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Badge variant="brand" size="md">
+            {leads.length + " Total Leads"}
+          </Badge>
+          <Badge variant="danger" size="md">
+            {"🔥 " + leads.filter((l) => l.score >= 80).length + " High Intent"}
+          </Badge>
         </div>
       </div>
 
-      {/* Filters Bar */}
-      <Card className="p-4 shadow-xs">
-        <div className="flex flex-col md:flex-row items-center gap-3">
-          <div className="w-full md:flex-1">
-            <Input
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by patient name, procedure, or phone..."
-              leftIcon={<Search className="w-4 h-4 text-[#6B6B73]" />}
-              className="h-9 text-xs bg-[#F7F7F5] dark:bg-[#1A1A1E] border-[#E7E7E3] dark:border-[#27272A]"
-            />
-          </div>
-
-          <div className="flex items-center gap-2 w-full md:w-auto">
-            <Select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="h-9 text-xs flex-1 md:w-44 bg-[#F7F7F5] dark:bg-[#1A1A1E] border-[#E7E7E3] dark:border-[#27272A]"
-            >
-              <option value="all">All Pipeline Stages</option>
-              <option value="new">New Inquiries</option>
-              <option value="contacted">Contacted</option>
-              <option value="qualified">Qualified</option>
-              <option value="appointment_booked">Appointment Booked</option>
-              <option value="converted">Converted</option>
-              <option value="lost">Lost</option>
-            </Select>
-
-            <Select
-              value={scoreTierFilter}
-              onChange={(e) => setScoreTierFilter(e.target.value)}
-              className="h-9 text-xs flex-1 md:w-40 bg-[#F7F7F5] dark:bg-[#1A1A1E] border-[#E7E7E3] dark:border-[#27272A]"
-            >
-              <option value="all">All Score Tiers</option>
-              <option value="hot">🔥 Hot (&ge; 80)</option>
-              <option value="warm">⚡ Warm (60 - 79)</option>
-              <option value="cold">❄️ Low Intent (&lt; 60)</option>
-            </Select>
-          </div>
+      {/* Filter & Search Bar */}
+      <div className="p-4 bg-white dark:bg-[#111114] rounded-2xl border border-[#E7E7E3] dark:border-[#27272A] shadow-xs flex flex-col md:flex-row items-center justify-between gap-3">
+        <div className="w-full md:w-80">
+          <Input
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={"Search " + terminology.customerPluralLower + ", " + terminology.servicesLabel.toLowerCase() + "..."}
+            leftIcon={<Search className="w-3.5 h-3.5 text-[#6B6B73]" />}
+            className="h-9 text-xs bg-[#F7F7F5] dark:bg-[#1A1A1E] border-[#E7E7E3] dark:border-[#27272A]"
+          />
         </div>
-      </Card>
 
-      {/* Leads Table Card */}
-      <Card className="overflow-hidden shadow-xs">
+        <div className="flex items-center gap-2.5 w-full md:w-auto overflow-x-auto text-xs">
+          <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="h-9 text-xs">
+            <option value="all">All Stages</option>
+            {industry.leadStages.map((stage) => (
+              <option key={stage.id} value={stage.id}>
+                {stage.label}
+              </option>
+            ))}
+          </Select>
+
+          <Select value={sortBy} onChange={(e) => setSortBy(e.target.value as any)} className="h-9 text-xs">
+            <option value="score">Sort: Highest Score</option>
+            <option value="value">Sort: Highest Value</option>
+            <option value="recent">Sort: Most Recent</option>
+          </Select>
+        </div>
+      </div>
+
+      {/* Leads Table */}
+      <div className="bg-white dark:bg-[#111114] rounded-2xl border border-[#E7E7E3] dark:border-[#27272A] shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-[#F7F7F5] dark:bg-[#1A1A1E] text-[#6B6B73] font-semibold border-b border-[#E7E7E3] dark:border-[#27272A]">
               <tr>
-                <th className="py-3 px-4">Patient</th>
-                <th className="py-3 px-3">Treatment Concern</th>
-                <th className="py-3 px-3">Lead Score</th>
-                <th className="py-3 px-3">Estimated Value</th>
-                <th className="py-3 px-3">Pipeline Stage</th>
-                <th className="py-3 px-3">Channel Source</th>
-                <th className="py-3 px-3">Last Active</th>
-                <th className="py-3 px-4 text-right">Actions</th>
+                <th className="py-3 px-4">{terminology.customer}</th>
+                <th className="py-3 px-3">{terminology.serviceLabel}</th>
+                <th className="py-3 px-3">Stage</th>
+                <th className="py-3 px-3">AI Score</th>
+                <th className="py-3 px-3">{"Est. " + terminology.valueLabel}</th>
+                <th className="py-3 px-3">Probability</th>
+                <th className="py-3 px-4 text-right">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E7E7E3]/60 dark:divide-[#27272A] text-slate-700 dark:text-slate-300">
-              {filteredLeads.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="py-8 text-center text-[#6B6B73]">
-                    No leads found matching your search and filter criteria.
-                  </td>
-                </tr>
-              ) : (
-                filteredLeads.map((lead) => {
-                  const cust = customers.find((c) => c.id === lead.customer_id) || {
-                    name: 'Unknown Patient',
-                    phone: '',
-                    avatar_url: null,
-                  };
-                  const scoreConfig = getScoreDetails(lead.score);
-                  const statusConfig = getLeadStatusConfig(lead.status);
+              {filteredLeads.map((lead) => {
+                const cust = customers.find((c) => c.id === lead.customer_id) || {
+                  name: terminology.customer,
+                  phone: "",
+                  avatar_url: null,
+                };
+                const scoreInfo = getScoreDetails(lead.score);
+                const statusCfg = getLeadStatusConfig(lead.status);
 
-                  return (
-                    <tr key={lead.id} className="hover:bg-[#F7F7F5]/70 dark:hover:bg-[#1A1A1E]/70 transition-colors">
-                      <td className="py-3.5 px-4">
-                        <div className="flex items-center gap-2.5">
-                          {cust.avatar_url ? (
-                            <img
-                              src={cust.avatar_url}
-                              alt={cust.name}
-                              className="w-8 h-8 rounded-full object-cover shrink-0 ring-1 ring-[#E7E7E3] dark:ring-[#27272A]"
-                            />
-                          ) : (
-                            <div className="w-8 h-8 rounded-full bg-indigo-50 dark:bg-indigo-950 font-bold text-xs text-brand-600 dark:text-brand-400 flex items-center justify-center shrink-0">
-                              {cust.name.charAt(0)}
-                            </div>
-                          )}
-                          <div>
-                            <span className="font-bold text-[#0B0B0F] dark:text-white block">{cust.name}</span>
-                            <span className="text-[11px] text-[#6B6B73]">{cust.phone}</span>
+                return (
+                  <tr key={lead.id} className="hover:bg-[#F7F7F5]/80 dark:hover:bg-[#1A1A1E]/60 transition-colors">
+                    <td className="py-3.5 px-4">
+                      <div className="flex items-center gap-2.5">
+                        {cust.avatar_url ? (
+                          <img
+                            src={cust.avatar_url}
+                            alt={cust.name}
+                            className="w-8 h-8 rounded-full object-cover shrink-0 ring-1 ring-[#E7E7E3] dark:ring-[#27272A]"
+                          />
+                        ) : (
+                          <div className="w-8 h-8 rounded-full bg-brand-50 dark:bg-brand-950 font-bold text-xs text-brand-600 dark:text-brand-400 flex items-center justify-center shrink-0">
+                            {cust.name.charAt(0)}
                           </div>
+                        )}
+                        <div>
+                          <span className="font-bold text-[#0B0B0F] dark:text-white block">{cust.name}</span>
+                          <span className="text-[10px] text-[#6B6B73]">{cust.phone}</span>
                         </div>
-                      </td>
+                      </div>
+                    </td>
 
-                      <td className="py-3.5 px-3">
-                        <span className="font-semibold text-[#0B0B0F] dark:text-slate-200">
-                          {lead.treatment_type || lead.intent}
-                        </span>
-                      </td>
+                    <td className="py-3.5 px-3">
+                      <span className="font-semibold text-[#0B0B0F] dark:text-slate-200">
+                        {lead.treatment_type || lead.intent}
+                      </span>
+                    </td>
 
-                      <td className="py-3.5 px-3">
-                        <button
-                          onClick={() => setSelectedLeadForScoreModal(lead)}
-                          className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded font-bold text-xs border cursor-pointer hover:scale-105 transition-transform"
-                          style={{
-                            backgroundColor: lead.score >= 80 ? '#FEF2F2' : '#FFFBEB',
-                            color: lead.score >= 80 ? '#DC2626' : '#B45309',
-                            borderColor: lead.score >= 80 ? '#FECACA' : '#FDE68A',
-                          }}
-                        >
-                          <span>{scoreConfig.emoji}</span>
-                          <span>{lead.score}</span>
-                        </button>
-                      </td>
+                    <td className="py-3.5 px-3">
+                      <Select
+                        value={lead.status}
+                        onChange={(e) => updateLeadStatus(lead.id, e.target.value as LeadStatus)}
+                        className="h-7 text-[11px] py-0 px-2 rounded-md font-medium"
+                      >
+                        <option value="new">New</option>
+                        <option value="contacted">Contacted</option>
+                        <option value="qualified">Qualified</option>
+                        <option value="appointment_booked">{terminology.appointment + " Booked"}</option>
+                        <option value="converted">{terminology.conversion}</option>
+                        <option value="lost">Lost</option>
+                      </Select>
+                    </td>
 
-                      <td className="py-3.5 px-3 font-extrabold text-[#0B0B0F] dark:text-white">
-                        {formatCurrencyINR(lead.estimated_value)}
-                      </td>
+                    <td className="py-3.5 px-3">
+                      <button
+                        onClick={() => setSelectedLeadForScore(lead)}
+                        className={cn(
+                          "inline-flex items-center gap-1 px-2.5 py-0.5 rounded font-bold text-xs border cursor-pointer hover:scale-105 transition-transform",
+                          scoreInfo.badgeClass
+                        )}
+                        title="Click to view full scoring formula breakdown"
+                      >
+                        <span>{scoreInfo.emoji}</span>
+                        <span>{lead.score}</span>
+                      </button>
+                    </td>
 
-                      <td className="py-3.5 px-3">
-                        <select
-                          value={lead.status}
-                          onChange={(e) => updateLeadStatus(lead.id, e.target.value as LeadStatus)}
-                          className={cn(
-                            'text-xs font-semibold px-2 py-1 rounded-lg border cursor-pointer transition-colors bg-white dark:bg-[#1A1A1E]',
-                            statusConfig.className
-                          )}
-                        >
-                          <option value="new">New Inquiry</option>
-                          <option value="contacted">Contacted</option>
-                          <option value="qualified">Qualified</option>
-                          <option value="appointment_booked">Appointment Booked</option>
-                          <option value="converted">Converted</option>
-                          <option value="lost">Lost</option>
-                        </select>
-                      </td>
+                    <td className="py-3.5 px-3 font-bold text-[#0B0B0F] dark:text-white">
+                      {formatCurrencyINR(lead.estimated_value)}
+                    </td>
 
-                      <td className="py-3.5 px-3 text-[#6B6B73] capitalize font-medium">
-                        {lead.source}
-                      </td>
+                    <td className="py-3.5 px-3">
+                      <div className="flex items-center gap-2">
+                        <div className="w-16 h-1.5 bg-[#F7F7F5] dark:bg-[#1A1A1E] rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-emerald-500 rounded-full"
+                            style={{ width: lead.probability + "%" }}
+                          />
+                        </div>
+                        <span className="text-[11px] font-semibold text-[#6B6B73]">{lead.probability}%</span>
+                      </div>
+                    </td>
 
-                      <td className="py-3.5 px-3 text-[#6B6B73] text-[11px]">
-                        {formatRelativeTime(lead.updated_at)}
-                      </td>
-
-                      <td className="py-3.5 px-4 text-right">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleOpenChat(lead)}
-                          leftIcon={<MessageSquare className="w-3 h-3" />}
-                          className="h-7 text-xs font-bold border-[#E7E7E3] dark:border-[#27272A]"
-                        >
-                          Chat
-                        </Button>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
+                    <td className="py-3.5 px-4 text-right">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleOpenChat(lead)}
+                        className="h-7 text-xs text-brand-600 dark:text-brand-400 font-bold"
+                      >
+                        Chat →
+                      </Button>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
-      </Card>
+      </div>
 
       {/* Score Inspection Modal */}
       <ScoreBreakdownModal
-        lead={selectedLeadForScoreModal}
-        isOpen={Boolean(selectedLeadForScoreModal)}
-        onClose={() => setSelectedLeadForScoreModal(null)}
+        lead={selectedLeadForScore}
+        isOpen={Boolean(selectedLeadForScore)}
+        onClose={() => setSelectedLeadForScore(null)}
       />
     </div>
   );

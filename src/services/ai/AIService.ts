@@ -9,9 +9,11 @@ import {
   type CustomerExtractionResult,
   type ReplyResult,
   type FollowupResult,
-} from '@/schemas/ai';
-import { DENTAL_TREATMENTS, MEDICAL_SAFETY_SYSTEM_PROMPT } from '@/constants';
-import type { Customer, Message, AIPreferences, Lead } from '@/types';
+} from "@/schemas/ai";
+import { DENTAL_TREATMENTS } from "@/constants";
+import type { Customer, Message, AIPreferences, Lead } from "@/types";
+import type { IndustryConfig } from "@/types/industry";
+import { DEFAULT_INDUSTRY } from "@/config/industries";
 
 export class AIService {
   private static instance: AIService;
@@ -24,33 +26,34 @@ export class AIService {
   }
 
   /**
-   * Medical Guardrail: Checks if text attempts to make medical diagnoses,
-   * write prescriptions, or make medical guarantees.
+   * Medical & Ethical Guardrail: Checks if text attempts to make medical diagnoses,
+   * write prescriptions, or make unverified guarantees.
    */
-  public enforceMedicalSafety(text: string): { isSafe: boolean; sanitizedText: string; flags: string[] } {
+  public enforceMedicalSafety(text: string, isClinicalIndustry = true): { isSafe: boolean; sanitizedText: string; flags: string[] } {
     const flags: string[] = [];
     let sanitized = text;
 
-    const dangerousPatterns = [
-      { pattern: /you (definitely |likely )?(have|need|require) (a |an )?(severe )?(cavity|root canal|infection|periodontitis|gingivitis|abscess|decay)/i, flag: 'Diagnostic assertion detected' },
-      { pattern: /take (amoxicillin|ibuprofen|paracetamol|augmentin|antibiotic)/i, flag: 'Prescription/medication suggestion detected' },
-      { pattern: /(guarantee|100% cure|never hurt again|lifetime warranty on surgery)/i, flag: 'Medical guarantee detected' },
-    ];
+    if (isClinicalIndustry) {
+      const dangerousPatterns = [
+        { pattern: /you (definitely |likely )?(have|need|require) (a |an )?(severe )?(cavity|root canal|infection|periodontitis|gingivitis|abscess|decay|disease)/i, flag: "Diagnostic assertion detected" },
+        { pattern: /take (amoxicillin|ibuprofen|paracetamol|augmentin|antibiotic)/i, flag: "Prescription/medication suggestion detected" },
+        { pattern: /(guarantee|100% cure|never hurt again|lifetime warranty on surgery)/i, flag: "Medical guarantee detected" },
+      ];
 
-    for (const { pattern, flag } of dangerousPatterns) {
-      if (pattern.test(sanitized)) {
-        flags.push(flag);
+      for (const { pattern, flag } of dangerousPatterns) {
+        if (pattern.test(sanitized)) {
+          flags.push(flag);
+        }
       }
-    }
 
-    if (flags.length > 0) {
-      // Replace diagnostic assertions with consultative clinical invitation
-      sanitized = sanitized.replace(
-        /you (definitely |likely )?(have|need|require) (a |an )?(severe )?(cavity|root canal|infection|periodontitis|gingivitis|abscess|decay)/gi,
-        'our dentist will need to perform a clinical evaluation and digital X-ray to confirm if treatment is recommended'
-      );
-      sanitized = sanitized.replace(/take (amoxicillin|ibuprofen|paracetamol|augmentin|antibiotic)/gi, 'consult our dentist before taking any medications');
-      sanitized += ' (Note: Exact treatment is determined after an in-person clinical assessment by the dentist.)';
+      if (flags.length > 0) {
+        sanitized = sanitized.replace(
+          /you (definitely |likely )?(have|need|require) (a |an )?(severe )?(cavity|root canal|infection|periodontitis|gingivitis|abscess|decay|disease)/gi,
+          "our doctor will perform an in-person clinical evaluation to recommend the right care"
+        );
+        sanitized = sanitized.replace(/take (amoxicillin|ibuprofen|paracetamol|augmentin|antibiotic)/gi, "consult our doctor before taking any medications");
+        sanitized += " (Note: Exact treatment is determined after an in-person assessment.)";
+      }
     }
 
     return {
@@ -61,50 +64,55 @@ export class AIService {
   }
 
   /**
-   * Multi-Factor Transparent Lead Scoring Engine
+   * Multi-Factor Transparent Lead Scoring Engine (Industry Aware)
    */
   public scoreLead(
     customerName: string,
     messages: Message[],
-    treatmentHint?: string
+    treatmentHint?: string,
+    industryConfig: IndustryConfig = DEFAULT_INDUSTRY
   ): LeadScoreResult {
-    const textCorpus = messages.map((m) => m.content.toLowerCase()).join(' ');
+    const textCorpus = messages.map((m) => m.content.toLowerCase()).join(" ");
     
     // Factor 1: Intent Score (Max 30)
     let intentScore = 15;
-    let detectedTreatment = treatmentHint || 'Dental Consultation';
-    let estimatedValue = 2500;
+    const servicesList = industryConfig.services || DENTAL_TREATMENTS;
+    let detectedTreatment = treatmentHint || servicesList[0]?.name || "Inquiry";
+    let estimatedValue = servicesList[0]?.avgValue || 5000;
     const reasons: string[] = [];
 
-    for (const treatment of DENTAL_TREATMENTS) {
-      const matchedKeyword = treatment.highIntentKeywords.find((kw) => textCorpus.includes(kw));
+    for (const service of servicesList) {
+      const matchedKeyword = service.highIntentKeywords.find((kw) => textCorpus.includes(kw));
       if (matchedKeyword) {
         intentScore = 28;
-        detectedTreatment = treatment.name;
-        estimatedValue = treatment.avgValue;
-        reasons.push(`High interest detected in ${treatment.name} (keyword: "${matchedKeyword}")`);
+        detectedTreatment = service.name;
+        estimatedValue = service.avgValue;
+        reasons.push(`High intent detected in ${service.name} (keyword: "${matchedKeyword}")`);
         break;
       }
     }
 
-    // Factor 2: Appointment Interest (Max 25)
-    let appointmentInterest = 5;
-    const bookingKeywords = ['appointment', 'book', 'slot', 'available', 'saturday', 'tomorrow', 'timing', 'visit', 'when can i'];
+    // Factor 2: Appointment / Booking Interest (Max 25)
+    let appointmentInterest = 6;
+    const bookingKeywords = [
+      "appointment", "book", "slot", "available", "saturday", "tomorrow",
+      "timing", "visit", "when can i", "demo", "trial", "test drive", "schedule", "quote"
+    ];
     const matchedBooking = bookingKeywords.filter((kw) => textCorpus.includes(kw));
     if (matchedBooking.length >= 2) {
       appointmentInterest = 25;
-      reasons.push(`Directly requested appointment scheduling (${matchedBooking.join(', ')})`);
+      reasons.push(`Directly requested ${industryConfig.terminology.appointment.toLowerCase()} scheduling (${matchedBooking.join(", ")})`);
     } else if (matchedBooking.length === 1) {
       appointmentInterest = 18;
-      reasons.push(`Inquired about clinic availability`);
+      reasons.push(`Inquired about ${industryConfig.terminology.appointment.toLowerCase()} availability`);
     }
 
     // Factor 3: Budget Mentioned / Price Awareness (Max 15)
     let budgetMentioned = 5;
-    const priceKeywords = ['price', 'cost', 'charges', 'rate', 'fees', 'package', 'estimate', 'emi', 'how much'];
+    const priceKeywords = ["price", "cost", "charges", "rate", "fees", "package", "estimate", "emi", "budget", "how much", "quote", "discount"];
     if (priceKeywords.some((kw) => textCorpus.includes(kw))) {
       budgetMentioned = 14;
-      reasons.push('Actively inquiring about treatment pricing & packages');
+      reasons.push("Actively inquiring about pricing, budget & packages");
     }
 
     // Factor 4: Recent Engagement (Max 10)
@@ -115,7 +123,7 @@ export class AIService {
       const hoursAgo = (Date.now() - msgTime) / (1000 * 60 * 60);
       if (hoursAgo < 4) {
         recentEngagement = 10;
-        reasons.push('High responsiveness in the last 4 hours');
+        reasons.push("High responsiveness in the last 4 hours");
       } else if (hoursAgo < 24) {
         recentEngagement = 7;
       } else {
@@ -125,21 +133,21 @@ export class AIService {
 
     // Factor 5: Urgency Score (Max 10)
     let urgencyScore = 4;
-    const urgencyKeywords = ['pain', 'hurts', 'urgent', 'swollen', 'wedding', 'tomorrow', 'emergency', 'asap', 'broken'];
+    const urgencyKeywords = ["urgent", "today", "tomorrow", "asap", "weekend", "wedding", "fast", "pain", "now", "emergency", "this week"];
     if (urgencyKeywords.some((kw) => textCorpus.includes(kw))) {
       urgencyScore = 10;
-      reasons.push('High urgency due to acute symptoms or near-term event');
+      reasons.push("High urgency due to immediate requirement or near-term event");
     }
 
-    const total = Math.min(100, Math.max(15, intentScore + appointmentInterest + budgetMentioned + recentEngagement + urgencyScore));
-    const urgency = total >= 80 ? 'urgent' : total >= 65 ? 'high' : total >= 45 ? 'medium' : 'low';
+    const total = Math.min(100, Math.max(20, intentScore + appointmentInterest + budgetMentioned + recentEngagement + urgencyScore));
+    const urgency = total >= 80 ? "urgent" : total >= 65 ? "high" : total >= 45 ? "medium" : "low";
 
     const result = {
       score: total,
       intent: `Interested in ${detectedTreatment}`,
       treatmentType: detectedTreatment,
       estimatedValue,
-      urgency: urgency as 'low' | 'medium' | 'high' | 'urgent',
+      urgency: urgency as "low" | "medium" | "high" | "urgent",
       scoreBreakdown: {
         intentScore,
         appointmentInterest,
@@ -150,72 +158,130 @@ export class AIService {
         total,
         reasons,
       },
-      summary: `${customerName} is showing strong purchase intent for ${detectedTreatment}. Score breakdown reflects high appointment intent (+${appointmentInterest}) and active price discovery (+${budgetMentioned}).`,
+      summary: `${customerName} is showing strong purchase intent for ${detectedTreatment}. Score breakdown reflects high booking intent (+${appointmentInterest}) and active price discovery (+${budgetMentioned}).`,
     };
 
-    // Validate with Zod
     return LeadScoreSchema.parse(result);
   }
 
   /**
-   * Generates a contextual, safe, high-converting dental reply
+   * Generates a contextual, safe, high-converting industry reply
    */
   public generateReply(
     customer: Customer,
     messages: Message[],
-    preferences?: Partial<AIPreferences>
+    preferences?: Partial<AIPreferences>,
+    industryConfig: IndustryConfig = DEFAULT_INDUSTRY
   ): ReplyResult {
-    const lastMsg = messages[messages.length - 1]?.content || '';
+    const lastMsg = messages[messages.length - 1]?.content || "";
     const lastMsgLower = lastMsg.toLowerCase();
-    const clinicName = preferences?.clinicName || 'our dental clinic';
-    const customerFirstName = customer.name.split(' ')[0];
+    const bizName = preferences?.clinicName || industryConfig.businessName;
+    const customerFirstName = customer.name.split(" ")[0];
 
-    let suggestedReply = '';
-    let contextExplanation = '';
-    let recommendedAction: ReplyResult['recommendedAction'] = 'send_reply';
+    let suggestedReply = "";
+    let contextExplanation = "";
+    let recommendedAction: ReplyResult["recommendedAction"] = "send_reply";
 
-    // Whitening inquiry
-    if (lastMsgLower.includes('whitening') || lastMsgLower.includes('yellow') || lastMsgLower.includes('brighten')) {
-      suggestedReply = `Hi ${customerFirstName}! Our Laser Teeth Whitening session typically takes about 60 minutes and delivers up to 6–8 shades brighter results safely. Packages start at ₹12,000 including a post-treatment sensitivity shield. We have a few consultation slots open this Saturday at 11:30 AM or 4:00 PM. Would either of those work for you?`;
-      contextExplanation = 'Patient inquired about teeth whitening. Provided transparent starting pricing and offered two concrete Saturday slots to prompt a direct booking.';
-      recommendedAction = 'book_appointment';
-    } 
-    // Pain / Root canal / Cavity inquiry (Medical safety tested)
-    else if (lastMsgLower.includes('pain') || lastMsgLower.includes('ache') || lastMsgLower.includes('cavity') || lastMsgLower.includes('root canal')) {
-      suggestedReply = `Hi ${customerFirstName}, we understand tooth pain can be very distressing! To provide prompt relief and prevent further damage, Dr. Mehta recommends an in-person clinical checkup and digital X-ray (₹800). If treatment like a gentle single-sitting root canal is required, we can begin right away. We can fit you in today at 3:30 PM or 6:00 PM. Shall I reserve a slot for you?`;
-      contextExplanation = 'Patient expressed dental discomfort. Followed medical safety rules by avoiding remote diagnosis and recommending immediate clinical evaluation and relief.';
-      recommendedAction = 'book_appointment';
-    }
-    // Aligners / Braces
-    else if (lastMsgLower.includes('aligner') || lastMsgLower.includes('braces') || lastMsgLower.includes('gap') || lastMsgLower.includes('crooked')) {
-      suggestedReply = `Hi ${customerFirstName}! Clear invisible aligners are a great way to straighten teeth discreetly. We offer a 3D digital smile scan during your first consultation to show you a preview of your final smile before starting. Flexible EMI options are also available starting from ₹4,500/month. Would you like to schedule a 3D scan this weekend?`;
-      contextExplanation = 'Patient interested in orthodontic alignment. Highlighted 3D digital scan preview and EMI plans to overcome budget hesitation.';
-      recommendedAction = 'book_appointment';
-    }
-    // Cleaning & General
-    else if (lastMsgLower.includes('cleaning') || lastMsgLower.includes('scaling') || lastMsgLower.includes('checkup')) {
-      suggestedReply = `Hi ${customerFirstName}! A professional ultrasonic cleaning & polishing session takes around 45 minutes and is ₹2,500. It removes plaque, stubborn tea/coffee stains, and freshens your breath. We have availability tomorrow afternoon. What time suits you best?`;
-      contextExplanation = 'Patient inquired about dental cleaning. Clearly listed duration, value, and invited them to pick a convenient time.';
-      recommendedAction = 'book_appointment';
-    }
-    // General fallback
-    else {
-      suggestedReply = `Hi ${customerFirstName}, thank you for reaching out to ${clinicName}! We would love to assist you. Our senior dental team is available for comprehensive consultations Monday through Saturday. Could you let us know what specific dental care or treatment you are looking for so we can guide you best?`;
-      contextExplanation = 'General inquiry. Welcomed the patient warmly and asked for their specific dental care goals.';
-      recommendedAction = 'send_reply';
+    // Industry-specific reply templates based on industry ID
+    switch (industryConfig.id) {
+      case "real-estate":
+        suggestedReply = `Hi ${customerFirstName}, thank you for your interest in ${bizName}! We have 3 BHK luxury sample residences ready for viewing in our Palm Beach project. Private viewing slots are open this Saturday at 2:00 PM and 4:30 PM with our senior project advisor. Would you like me to reserve a VIP site visit for you?`;
+        contextExplanation = "Buyer expressed interest in 3 BHK property. Provided concrete site visit slots and connected with project advisor.";
+        recommendedAction = "book_appointment";
+        break;
+
+      case "salons-beauty":
+        suggestedReply = `Hi ${customerFirstName}! We would love to make your experience special at ${bizName}. For bridal makeup and styling, Senior Artist Ruchi has consultation and shade-matching slots available this Saturday at 11:30 AM or 3:00 PM. Would either of these work for you?`;
+        contextExplanation = "Client inquired about salon styling & bridal package. Offered senior stylist time slots.";
+        recommendedAction = "book_appointment";
+        break;
+
+      case "gyms-fitness":
+        suggestedReply = `Hi ${customerFirstName}! Welcome to ${bizName}. We have activated a complimentary 1-Day VIP Workout Pass + InBody Composition Scan for you. Would you like to drop in today at 6:30 PM or tomorrow morning at 8:00 AM?`;
+        contextExplanation = "Prospect inquired about gym membership. Offered complimentary 1-Day VIP Pass to drive footfall.";
+        recommendedAction = "book_appointment";
+        break;
+
+      case "car-dealerships":
+        suggestedReply = `Hi ${customerFirstName}! Thank you for reaching out to ${bizName}. We have our flagship SUV available for a test drive at our showroom or directly at your doorstep tomorrow at 11:30 AM or 3:30 PM. Which location is more convenient for you?`;
+        contextExplanation = "Buyer inquired about vehicle pricing & test drive. Offered doorstep test drive slots.";
+        recommendedAction = "book_appointment";
+        break;
+
+      case "photographers":
+        suggestedReply = `Hi ${customerFirstName}! Congratulations on your upcoming wedding! We would love to capture your celebration. Our creative director is available for a 15-minute video discovery call today at 4:00 PM or 6:30 PM to walk through custom cinematic packages and check your date. Shall I send an invite?`;
+        contextExplanation = "Client inquiring for event photography package. Prompted quick discovery call to lock in the calendar date.";
+        recommendedAction = "book_appointment";
+        break;
+
+      case "coaching-institutes":
+        suggestedReply = `Hi ${customerFirstName}! Thank you for reaching out to ${bizName}. We have reserved a free trial demo lecture seat for you this Saturday at 10:00 AM with our Senior Faculty, including study material. Would you like me to send your entry pass?`;
+        contextExplanation = "Student / Parent inquiring about course syllabus. Invited to free demo class to boost enrollment.";
+        recommendedAction = "book_appointment";
+        break;
+
+      case "hotels-hospitality":
+        suggestedReply = `Hi ${customerFirstName}! We would be delighted to host you at ${bizName}. We currently have our Private Pool Villa available for your dates. Direct reservations include complimentary buffet breakfast and airport transfers. Would you like me to hold this villa for you?`;
+        contextExplanation = "Guest inquiring for villa stay. Offered direct booking perks to convert before OTA channels.";
+        recommendedAction = "book_appointment";
+        break;
+
+      case "home-services":
+        suggestedReply = `Hi ${customerFirstName}! Our certified lead technician is in your area today and has an open service slot between 2:00 PM and 4:00 PM. All repair visits come with our 30-day service warranty. Shall I confirm your technician dispatch?`;
+        contextExplanation = "Homeowner reported appliance issue. Offered same-day 2-hour technician visit.";
+        recommendedAction = "book_appointment";
+        break;
+
+      case "ecommerce":
+        suggestedReply = `Hi ${customerFirstName}! Thanks for shopping with ${bizName}. Yes, we have express air shipping available to your pincode for delivery by tomorrow 3 PM. Would you like me to apply your 5% welcome discount to complete your checkout now?`;
+        contextExplanation = "Shopper asked about product delivery timeline. Offered express confirmation and checkout discount.";
+        recommendedAction = "send_reply";
+        break;
+
+      case "agencies":
+        suggestedReply = `Hi ${customerFirstName}! We would love to collaborate on your project at ${bizName}. We have delivered similar web app MVPs in 8 weeks. Our Lead Architect has a 30-minute discovery slot open tomorrow at 3:30 PM. Would you like me to send a Google Meet invite?`;
+        contextExplanation = "Client submitted project brief. Prompted 30-min discovery call with Lead Architect.";
+        recommendedAction = "book_appointment";
+        break;
+
+      case "other-clinics":
+        suggestedReply = `Hi ${customerFirstName}, thank you for contacting ${bizName}! To ensure you receive appropriate care, our specialist doctor has consultation slots open this Friday at 11:00 AM or 4:30 PM. Would either of those work for you?`;
+        contextExplanation = "Patient inquired about doctor consultation. Followed clinical safety by routing to in-person consultation.";
+        recommendedAction = "book_appointment";
+        break;
+
+      case "dental-clinics":
+      default:
+        if (lastMsgLower.includes("whitening") || lastMsgLower.includes("yellow")) {
+          suggestedReply = `Hi ${customerFirstName}! Our Laser Teeth Whitening session typically takes about 60 minutes and delivers up to 6–8 shades brighter results safely. Packages start at ₹12,000 including a post-treatment sensitivity shield. We have consultation slots open this Saturday at 11:30 AM or 4:00 PM. Would either of those work for you?`;
+          contextExplanation = "Patient inquired about teeth whitening. Provided transparent pricing and offered Saturday slots.";
+          recommendedAction = "book_appointment";
+        } else if (lastMsgLower.includes("pain") || lastMsgLower.includes("ache") || lastMsgLower.includes("root canal")) {
+          suggestedReply = `Hi ${customerFirstName}, we understand tooth pain can be very distressing! Dr. Mehta recommends an in-person clinical checkup and digital X-ray (₹800) to confirm if treatment is needed. We can fit you in today at 3:30 PM or 6:00 PM. Shall I reserve a slot for you?`;
+          contextExplanation = "Patient expressed dental pain. Followed medical safety rules and offered same-day relief.";
+          recommendedAction = "book_appointment";
+        } else {
+          suggestedReply = `Hi ${customerFirstName}, thank you for reaching out to ${bizName}! We would love to assist you. Our team is available for comprehensive consultations Monday through Saturday. Could you let us know what specific care or treatment you are looking for?`;
+          contextExplanation = "General inquiry. Welcomed the customer warmly and prompted their specific goal.";
+          recommendedAction = "send_reply";
+        }
+        break;
     }
 
-    // Run medical safety check
-    const safetyCheck = this.enforceMedicalSafety(suggestedReply);
+    const isClinical = industryConfig.id === "dental-clinics" || industryConfig.id === "other-clinics";
+    const safetyCheck = this.enforceMedicalSafety(suggestedReply, isClinical);
 
     const result: ReplyResult = {
       suggestedReply: safetyCheck.sanitizedText,
       contextExplanation,
       recommendedAction,
-      tone: preferences?.tone || 'friendly',
+      tone: preferences?.tone || "friendly",
       isMedicalSafe: safetyCheck.isSafe,
-      medicalDisclaimerIncluded: true,
-      keyQuestionsToAnswer: ['Confirm patient preferred time', 'Confirm phone number for appointment reminder'],
+      medicalDisclaimerIncluded: isClinical,
+      keyQuestionsToAnswer: [
+        `Confirm ${industryConfig.terminology.customerSingularLower} preferred time`,
+        `Confirm phone number for ${industryConfig.terminology.appointment.toLowerCase()} reminder`,
+      ],
     };
 
     return ReplySchema.parse(result);
@@ -224,19 +290,20 @@ export class AIService {
   /**
    * Recommends a high-impact follow-up with value-at-risk analysis
    */
-  public recommendFollowUp(lead: Lead, customer: Customer): FollowupResult {
-    const customerFirstName = customer.name.split(' ')[0];
-    const treatment = lead.treatment_type || 'dental consultation';
+  public recommendFollowUp(lead: Lead, customer: Customer, industryConfig: IndustryConfig = DEFAULT_INDUSTRY): FollowupResult {
+    const customerFirstName = customer.name.split(" ")[0];
+    const serviceName = lead.treatment_type || industryConfig.services[0]?.name || "service";
     const estimatedValue = lead.estimated_value || 12000;
+    const apptTerm = industryConfig.terminology.appointment.toLowerCase();
 
-    let suggestedMessage = `Hi ${customerFirstName}, just checking in from Dr. Mehta's clinic regarding your interest in ${treatment}. We have a couple of reserved consultation slots open this weekend. Would you like us to hold one for you?`;
-    let reason = `No patient response for >24 hours following initial ${treatment} inquiry.`;
-    let urgency: FollowupResult['urgency'] = 'medium';
+    let suggestedMessage = `Hi ${customerFirstName}, just checking in from ${industryConfig.businessName} regarding your inquiry for ${serviceName}. We have a couple of reserved ${apptTerm} slots open this weekend. Would you like us to hold one for you?`;
+    let reason = `No response for >24 hours following initial ${serviceName} inquiry.`;
+    let urgency: FollowupResult["urgency"] = "medium";
 
     if (estimatedValue >= 40000) {
-      suggestedMessage = `Hi ${customerFirstName}, Dr. Mehta asked me to follow up regarding your 3D consultation for ${treatment}. We are currently offering a complimentary 3D digital smile preview for weekend consultations. Let us know if you'd like to reserve a time!`;
-      reason = `High-ticket opportunity (₹${estimatedValue.toLocaleString('en-IN')}) at risk of dropping off.`;
-      urgency = 'high';
+      suggestedMessage = `Hi ${customerFirstName}, following up regarding your interest in ${serviceName}. We have 2 reserved VIP slots open for private consultation this week. Let us know if you would like to confirm one!`;
+      reason = `High-ticket opportunity (₹${estimatedValue.toLocaleString("en-IN")}) at risk of dropping off.`;
+      urgency = "high";
     }
 
     const result: FollowupResult = {
@@ -244,7 +311,7 @@ export class AIService {
       reason,
       urgency,
       recommendedDelayHours: 24,
-      riskIfNotFollowedUp: `Customer may seek treatment at a competing clinic if not re-engaged within 48 hours. Estimated revenue at risk: ₹${estimatedValue.toLocaleString('en-IN')}.`,
+      riskIfNotFollowedUp: `Customer may choose a competitor if not re-engaged promptly. Estimated revenue at risk: ₹${estimatedValue.toLocaleString("en-IN")}.`,
       estimatedValueAtRisk: estimatedValue,
     };
 
@@ -252,29 +319,29 @@ export class AIService {
   }
 
   /**
-   * Extracts structured dental customer context
+   * Extracts structured customer context
    */
-  public extractCustomerInfo(messages: Message[]): CustomerExtractionResult {
-    const textCorpus = messages.map((m) => m.content.toLowerCase()).join(' ');
+  public extractCustomerInfo(messages: Message[], industryConfig: IndustryConfig = DEFAULT_INDUSTRY): CustomerExtractionResult {
+    const textCorpus = messages.map((m) => m.content.toLowerCase()).join(" ");
     const dentalConcerns: string[] = [];
 
-    if (textCorpus.includes('whitening') || textCorpus.includes('yellow')) dentalConcerns.push('Teeth Staining / Whitening');
-    if (textCorpus.includes('pain') || textCorpus.includes('ache')) dentalConcerns.push('Toothache / Sensitivity');
-    if (textCorpus.includes('aligner') || textCorpus.includes('braces')) dentalConcerns.push('Teeth Misalignment');
-    if (textCorpus.includes('implant') || textCorpus.includes('missing')) dentalConcerns.push('Missing Tooth Replacement');
-    if (textCorpus.includes('cleaning')) dentalConcerns.push('Plaque / Tartar Buildup');
+    industryConfig.services.forEach((srv) => {
+      if (srv.highIntentKeywords.some((kw) => textCorpus.includes(kw))) {
+        dentalConcerns.push(srv.name);
+      }
+    });
 
-    let preferredTiming = 'Weekends / Evenings';
-    if (textCorpus.includes('morning')) preferredTiming = 'Morning (10 AM - 1 PM)';
-    if (textCorpus.includes('saturday')) preferredTiming = 'Saturday Preferred';
-    if (textCorpus.includes('today')) preferredTiming = 'Urgent / Same Day';
+    let preferredTiming = "Weekends / Evenings";
+    if (textCorpus.includes("morning")) preferredTiming = "Morning (10 AM - 1 PM)";
+    if (textCorpus.includes("saturday") || textCorpus.includes("sunday")) preferredTiming = "Weekend Preferred";
+    if (textCorpus.includes("today")) preferredTiming = "Urgent / Same Day";
 
     const result: CustomerExtractionResult = {
-      dentalConcerns,
+      dentalConcerns: dentalConcerns.length > 0 ? dentalConcerns : [industryConfig.services[0]?.name || "Inquiry"],
       preferredTiming,
-      budgetRange: textCorpus.includes('emi') ? 'Interested in EMI payment plans' : 'Standard clinic rates',
-      sentiment: textCorpus.includes('pain') ? 'hesitant' : 'interested',
-      riskFlags: textCorpus.includes('pain') ? ['Acute discomfort reported'] : [],
+      budgetRange: textCorpus.includes("emi") || textCorpus.includes("budget") ? "Price Discovery Mode" : "Standard Package Rates",
+      sentiment: textCorpus.includes("urgent") || textCorpus.includes("asap") ? "enthusiastic" : "interested",
+      riskFlags: textCorpus.includes("urgent") ? ["Urgent requirement reported"] : [],
     };
 
     return CustomerExtractionSchema.parse(result);
@@ -286,11 +353,12 @@ export class AIService {
   public analyzeConversation(
     customer: Customer,
     messages: Message[],
-    preferences?: Partial<AIPreferences>
+    preferences?: Partial<AIPreferences>,
+    industryConfig: IndustryConfig = DEFAULT_INDUSTRY
   ): ConversationAnalysisResult {
-    const leadScore = this.scoreLead(customer.name, messages);
-    const extractedInfo = this.extractCustomerInfo(messages);
-    const suggestedReply = this.generateReply(customer, messages, preferences);
+    const leadScore = this.scoreLead(customer.name, messages, undefined, industryConfig);
+    const extractedInfo = this.extractCustomerInfo(messages, industryConfig);
+    const suggestedReply = this.generateReply(customer, messages, preferences, industryConfig);
 
     const result: ConversationAnalysisResult = {
       leadScore,
@@ -298,8 +366,8 @@ export class AIService {
       suggestedReply,
       insights: [
         `${customer.name} exhibits a high lead score of ${leadScore.score}/100.`,
-        `Primary interest is ${leadScore.treatmentType} with an estimated value of ₹${leadScore.estimatedValue.toLocaleString('en-IN')}.`,
-        `Recommended action: ${suggestedReply.recommendedAction === 'book_appointment' ? 'Direct appointment booking' : 'Reply & follow-up'}.`,
+        `Primary interest is ${leadScore.treatmentType} with an estimated value of ₹${leadScore.estimatedValue.toLocaleString("en-IN")}.`,
+        `Recommended action: ${suggestedReply.recommendedAction === "book_appointment" ? `Direct ${industryConfig.terminology.appointment.toLowerCase()} booking` : "Reply & follow-up"}.`,
       ],
     };
 

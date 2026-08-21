@@ -56,4 +56,36 @@ describe('useDataStore CRM and AI Operations', () => {
     const updatedState = useDataStore.getState();
     expect(updatedState.appointments.length).toBe(initialCount + 1);
   });
+
+  it('should switch between all 12 industries dynamically with matching terminology and seed data', () => {
+    const store = useDataStore.getState();
+    const testIndustries = [
+      'dental-clinics',
+      'other-clinics',
+      'salons-beauty',
+      'gyms-fitness',
+      'real-estate',
+      'car-dealerships',
+      'photographers',
+      'coaching-institutes',
+      'hotels-hospitality',
+      'home-services',
+      'ecommerce',
+      'agencies',
+    ];
+
+    for (const indId of testIndustries) {
+      store.setIndustry(indId);
+      const state = useDataStore.getState();
+      expect(state.currentIndustryId).toBe(indId);
+      expect(state.industry.id).toBe(indId);
+      expect(state.organization.name).toBe(state.industry.businessName);
+      expect(state.industry.services.length).toBeGreaterThan(0);
+      expect(state.industry.leadStages.length).toBeGreaterThan(0);
+      expect(state.industry.customFields.length).toBeGreaterThan(0);
+      expect(state.conversations.length).toBeGreaterThan(0);
+      expect(state.customers.length).toBeGreaterThan(0);
+    }
+  });
 });
+

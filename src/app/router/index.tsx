@@ -1,51 +1,64 @@
-import { createBrowserRouter, Navigate } from 'react-router-dom';
-import { LandingPage } from '@/features/landing/LandingPage';
-import { PricingPage } from '@/features/pricing/PricingPage';
-import { LoginPage } from '@/features/auth/LoginPage';
-import { SignupPage } from '@/features/auth/SignupPage';
-import { OnboardingWizard } from '@/features/onboarding/OnboardingWizard';
-import { AppShell } from '@/components/layout/AppShell';
-import { AuthGuard } from '@/app/guards/AuthGuard';
+import { createBrowserRouter, Navigate } from "react-router-dom";
+import { LandingPage } from "@/features/landing/LandingPage";
+import { PricingPage } from "@/features/pricing/PricingPage";
+import { LoginPage } from "@/features/auth/LoginPage";
+import { SignupPage } from "@/features/auth/SignupPage";
+import { OnboardingWizard } from "@/features/onboarding/OnboardingWizard";
+import { AppShell } from "@/components/layout/AppShell";
+import { AuthGuard } from "@/app/guards/AuthGuard";
 
-import { DashboardPage } from '@/features/dashboard/DashboardPage';
-import { InboxPage } from '@/features/inbox/InboxPage';
-import { LeadsPage } from '@/features/leads/LeadsPage';
-import { FollowupsPage } from '@/features/followups/FollowupsPage';
-import { AppointmentsPage } from '@/features/appointments/AppointmentsPage';
-import { CustomersPage } from '@/features/customers/CustomersPage';
-import { AnalyticsPage } from '@/features/analytics/AnalyticsPage';
-import { SettingsPage } from '@/features/settings/SettingsPage';
-import { HelpPage } from '@/features/help/HelpPage';
-import { VoiceAgentPage } from '@/features/voice/VoiceAgentPage';
-import { CampaignsPage } from '@/features/campaigns/CampaignsPage';
-import { LeadSandboxPage } from '@/features/sandbox/LeadSandboxPage';
+import { DashboardPage } from "@/features/dashboard/DashboardPage";
+import { InboxPage } from "@/features/inbox/InboxPage";
+import { LeadsPage } from "@/features/leads/LeadsPage";
+import { FollowupsPage } from "@/features/followups/FollowupsPage";
+import { AppointmentsPage } from "@/features/appointments/AppointmentsPage";
+import { CustomersPage } from "@/features/customers/CustomersPage";
+import { AnalyticsPage } from "@/features/analytics/AnalyticsPage";
+import { SettingsPage } from "@/features/settings/SettingsPage";
+import { HelpPage } from "@/features/help/HelpPage";
+import { VoiceAgentPage } from "@/features/voice/VoiceAgentPage";
+import { CampaignsPage } from "@/features/campaigns/CampaignsPage";
+import { LeadSandboxPage } from "@/features/sandbox/LeadSandboxPage";
+import { IndustryExplorePage } from "@/features/demo/IndustryExplorePage";
 
 export const router = createBrowserRouter([
-  // Public Marketing & Auth Routes
+  // Public Marketing, Demo & Auth Routes
   {
-    path: '/',
+    path: "/",
     element: <LandingPage />,
   },
   {
-    path: '/pricing',
+    path: "/pricing",
     element: <PricingPage />,
   },
   {
-    path: '/login',
+    path: "/demo",
+    element: <IndustryExplorePage />,
+  },
+  {
+    path: "/demo/:industryId",
+    element: <IndustryExplorePage />,
+  },
+  {
+    path: "/explore",
+    element: <IndustryExplorePage />,
+  },
+  {
+    path: "/login",
     element: <LoginPage />,
   },
   {
-    path: '/signup',
+    path: "/signup",
     element: <SignupPage />,
   },
   {
-    path: '/onboarding',
+    path: "/onboarding",
     element: <OnboardingWizard />,
   },
 
   // Protected App Workspace
   {
-    path: '/app',
+    path: "/app",
     element: <AuthGuard />,
     children: [
       {
@@ -56,51 +69,51 @@ export const router = createBrowserRouter([
             element: <Navigate to="/app/dashboard" replace />,
           },
           {
-            path: 'dashboard',
+            path: "dashboard",
             element: <DashboardPage />,
           },
           {
-            path: 'inbox',
+            path: "inbox",
             element: <InboxPage />,
           },
           {
-            path: 'leads',
+            path: "leads",
             element: <LeadsPage />,
           },
           {
-            path: 'followups',
+            path: "followups",
             element: <FollowupsPage />,
           },
           {
-            path: 'appointments',
+            path: "appointments",
             element: <AppointmentsPage />,
           },
           {
-            path: 'customers',
+            path: "customers",
             element: <CustomersPage />,
           },
           {
-            path: 'analytics',
+            path: "analytics",
             element: <AnalyticsPage />,
           },
           {
-            path: 'voice-agent',
+            path: "voice-agent",
             element: <VoiceAgentPage />,
           },
           {
-            path: 'campaigns',
+            path: "campaigns",
             element: <CampaignsPage />,
           },
           {
-            path: 'sandbox',
+            path: "sandbox",
             element: <LeadSandboxPage />,
           },
           {
-            path: 'settings',
+            path: "settings",
             element: <SettingsPage />,
           },
           {
-            path: 'help',
+            path: "help",
             element: <HelpPage />,
           },
         ],
@@ -110,7 +123,7 @@ export const router = createBrowserRouter([
 
   // Fallback 404
   {
-    path: '*',
+    path: "*",
     element: <Navigate to="/" replace />,
   },
 ]);
