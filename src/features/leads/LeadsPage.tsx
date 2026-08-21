@@ -10,6 +10,7 @@ import {
   Sparkles,
   Calendar,
   AlertCircle,
+  Download,
 } from "lucide-react";
 import { useDataStore } from "@/stores/useDataStore";
 import { Button } from "@/components/ui/button";
@@ -55,6 +56,33 @@ export function LeadsPage() {
     }
   };
 
+  
+  const handleExportCSV = () => {
+    const headers = ["Customer Name", "Phone", "Intent / Concern", "Score", "Probability %", "Est. Value (INR)", "Stage", "Created Date"];
+    const rows = filteredLeads.map((l) => {
+      const cust = customers.find((c) => c.id === l.customer_id);
+      return [
+        `"${cust?.name || "Unknown"}"`,
+        `"${cust?.phone || ""}"`,
+        `"${l.intent || l.treatment_type || ""}"`,
+        l.score,
+        l.probability,
+        l.estimated_value,
+        `"${l.status}"`,
+        `"${new Date(l.created_at).toLocaleDateString()}"`
+      ].join(",");
+    });
+
+    const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows].join("\n");
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", `flowpilot-${industry.id}-leads.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
     <div className="space-y-6 max-w-7xl mx-auto py-2 animate-in fade-in duration-150">
       {/* Header */}
@@ -72,6 +100,15 @@ export function LeadsPage() {
         </div>
 
         <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleExportCSV}
+            leftIcon={<Download className="w-3.5 h-3.5" />}
+            className="text-xs font-bold"
+          >
+            Export CSV
+          </Button>
           <Badge variant="brand" size="md">
             {leads.length + " Total Leads"}
           </Badge>

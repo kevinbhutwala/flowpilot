@@ -1,18 +1,36 @@
-import React, { useState, useEffect } from 'react';
-import { Outlet } from 'react-router-dom';
-import { Sidebar } from './Sidebar';
-import { Topbar } from './Topbar';
-import { CommandPaletteProvider } from '@/components/common/CommandPalette';
-import { useThemeStore } from '@/stores/useThemeStore';
-import { X } from 'lucide-react';
+import React, { useState, useEffect } from "react";
+import { Outlet } from "react-router-dom";
+import { Sidebar } from "./Sidebar";
+import { Topbar } from "./Topbar";
+import { CommandPaletteProvider } from "@/components/common/CommandPalette";
+import { DemoHelperBar } from "@/components/common/DemoHelperBar";
+import { IndustrySelectorModal } from "@/components/common/IndustrySelectorModal";
+import { KeyboardShortcutsModal } from "@/components/common/KeyboardShortcutsModal";
+import { useThemeStore } from "@/stores/useThemeStore";
+import { X } from "lucide-react";
 
 export function AppShell() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isIndustryModalOpen, setIsIndustryModalOpen] = useState(false);
+  const [isShortcutsModalOpen, setIsShortcutsModalOpen] = useState(false);
   const { isDark, theme, setTheme } = useThemeStore();
 
   useEffect(() => {
-    // Initial sync
     setTheme(theme);
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "?" && !e.metaKey && !e.ctrlKey) {
+        // If not typing in input/textarea
+        const tag = (e.target as HTMLElement)?.tagName;
+        if (tag !== "INPUT" && tag !== "TEXTAREA") {
+          e.preventDefault();
+          setIsShortcutsModalOpen(true);
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
   return (
@@ -47,10 +65,21 @@ export function AppShell() {
         {/* Main Content Area */}
         <div className="flex flex-col flex-1 min-w-0 h-full overflow-hidden">
           <Topbar onToggleMobileMenu={() => setMobileMenuOpen(true)} />
+          <DemoHelperBar onOpenIndustryModal={() => setIsIndustryModalOpen(true)} />
           <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-[#F7F7F5] dark:bg-[#09090B] transition-colors">
             <Outlet />
           </main>
         </div>
+
+        {/* Global Modals */}
+        <IndustrySelectorModal
+          isOpen={isIndustryModalOpen}
+          onClose={() => setIsIndustryModalOpen(false)}
+        />
+        <KeyboardShortcutsModal
+          isOpen={isShortcutsModalOpen}
+          onClose={() => setIsShortcutsModalOpen(false)}
+        />
       </div>
     </CommandPaletteProvider>
   );
