@@ -8,10 +8,13 @@ import {
   Menu,
   CheckCircle2,
   Command,
+  ShieldCheck,
+  Zap,
 } from "lucide-react";
 import { useDataStore } from "@/stores/useDataStore";
 import { useCommandPalette } from "@/components/common/CommandPalette";
 import { IndustryIcon } from "@/components/common/IndustryIcon";
+import { ThemeToggle } from "@/components/common/ThemeToggle";
 import { Button } from "@/components/ui/button";
 
 interface TopbarProps {
@@ -25,46 +28,59 @@ export function Topbar({ onToggleMobileMenu, onOpenAskAi }: TopbarProps) {
   const navigate = useNavigate();
 
   return (
-    <header className="h-14 border-b border-[#E7E7E3] dark:border-[#27272A] bg-white dark:bg-[#111114] px-4 lg:px-8 flex items-center justify-between select-none shrink-0 transition-colors">
+    <header className="h-14 border-b border-slate-200 dark:border-white/[0.08] bg-white/80 dark:bg-[#0C0C12]/80 backdrop-blur-xl px-4 lg:px-8 flex items-center justify-between select-none shrink-0 transition-colors z-20">
       <div className="flex items-center gap-3">
         <button
           onClick={onToggleMobileMenu}
-          className="md:hidden p-1 text-[#6B6B73] hover:text-[#0B0B0F] dark:hover:text-white rounded-lg"
+          className="md:hidden p-1.5 text-slate-500 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-white/[0.08]"
           aria-label="Open navigation menu"
         >
           <Menu className="w-5 h-5" />
         </button>
 
-        <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-lg bg-[#F7F7F5] dark:bg-[#1A1A1E] border border-[#E7E7E3] dark:border-[#27272A] flex items-center justify-center">
-            <IndustryIcon iconName={industry.iconName} className="w-3.5 h-3.5 text-brand-500" />
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-brand-500/20 to-indigo-500/10 border border-brand-500/20 flex items-center justify-center text-brand-500 shadow-2xs">
+            <IndustryIcon iconName={industry.iconName} className="w-4 h-4" />
           </div>
           <div>
-            <h1 className="text-xs font-bold text-[#0B0B0F] dark:text-white">{organization.name}</h1>
-            <span className="text-[10px] text-[#6B6B73] block">{industry.name} Workspace</span>
+            <div className="flex items-center gap-2">
+              <h1 className="text-xs font-bold text-slate-900 dark:text-white tracking-tight">{organization.name}</h1>
+              <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-brand-500 bg-brand-500/10 px-2 py-0.2 rounded-full border border-brand-500/20 hidden sm:inline">
+                {industry.name}
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5 text-[10px] text-slate-500">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span>AI Operations Cockpit Active</span>
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2.5">
+        {/* Quick Action Search */}
         <button
           onClick={() => setOpenCommandPalette(true)}
-          className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F7F7F5] dark:bg-[#1A1A1E] text-[#6B6B73] hover:text-[#0B0B0F] dark:hover:text-white border border-[#E7E7E3] dark:border-[#27272A] text-xs font-medium transition-colors"
+          className="hidden sm:flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-white/[0.08] text-xs font-medium transition-all hover:border-brand-500/30"
         >
-          <Search className="w-3.5 h-3.5" />
-          <span>Quick actions & search</span>
-          <span className="text-[10px] font-mono bg-white dark:bg-[#111114] px-1 py-0.2 rounded border border-[#E7E7E3] dark:border-[#27272A]">⌘K</span>
+          <Search className="w-3.5 h-3.5 text-slate-400" />
+          <span className="text-xs">Quick search...</span>
+          <span className="text-[10px] font-mono bg-white dark:bg-black/50 px-1.5 py-0.5 rounded border border-slate-200 dark:border-white/10 shadow-2xs">⌘K</span>
         </button>
 
+        {/* Theme Toggle Button */}
+        <ThemeToggle variant="icon" />
+
+        {/* AI Co-pilot Trigger Button */}
         <Button
-          variant="outline"
+          variant="glow"
           size="sm"
           onClick={onOpenAskAi}
-          leftIcon={<Sparkles className="w-3.5 h-3.5 text-brand-500" />}
-          className="h-8 text-xs font-bold border-brand-200 dark:border-brand-800 bg-brand-50/50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300"
+          leftIcon={<Sparkles className="w-3.5 h-3.5 animate-pulse" />}
+          className="h-8 text-xs font-bold px-3.5 shadow-glow"
         >
-          <span>Ask AI</span>
-          <span className="text-[9px] font-mono opacity-60 ml-1 hidden sm:inline">⌘J</span>
+          <span>Ask Copilot</span>
+          <span className="text-[9px] font-mono opacity-80 ml-1 hidden md:inline">⌘J</span>
         </Button>
       </div>
     </header>

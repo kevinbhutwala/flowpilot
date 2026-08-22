@@ -94,7 +94,7 @@ export function ScoreBreakdownModal({ lead, isOpen, onClose }: ScoreBreakdownMod
     >
       <div className="space-y-6 text-xs">
         {/* Top Summary Banner */}
-        <div className="p-4 rounded-2xl bg-[#0B0B0F] dark:bg-[#1A1A1E] text-white flex items-center justify-between">
+        <div className="p-4 rounded-2xl bg-[slate-900] dark:bg-[#1A1A1E] text-white flex items-center justify-between">
           <div>
             <div className="flex items-center gap-2">
               <span className="text-2xl">{scoreDetails.emoji}</span>
@@ -120,25 +120,25 @@ export function ScoreBreakdownModal({ lead, isOpen, onClose }: ScoreBreakdownMod
 
         {/* 5 Factors Breakdown List */}
         <div className="space-y-3">
-          <span className="font-bold text-xs text-[#0B0B0F] dark:text-white block">
+          <span className="font-bold text-xs text-[slate-900] dark:text-white block">
             Multi-Factor Evaluation Weights
           </span>
           {factors.map((f, idx) => (
             <div
               key={idx}
-              className="p-3.5 rounded-2xl bg-[#F7F7F5] dark:bg-[#1A1A1E] border border-[#E7E7E3] dark:border-[#27272A] space-y-2"
+              className="p-3.5 rounded-2xl bg-[#0C0C12] dark:bg-[#1A1A1E] border border-[slate-200] dark:border-[white/[0.08]] space-y-2"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <f.icon className="w-4 h-4 text-brand-500" />
-                  <span className="font-bold text-xs text-[#0B0B0F] dark:text-white">{f.label}</span>
+                  <span className="font-bold text-xs text-[slate-900] dark:text-white">{f.label}</span>
                 </div>
-                <span className="font-mono font-bold text-xs text-[#0B0B0F] dark:text-white">
+                <span className="font-mono font-bold text-xs text-[slate-900] dark:text-white">
                   {f.points} / {f.max} pts
                 </span>
               </div>
-              <p className="text-[11px] text-[#6B6B73]">{f.description}</p>
-              <div className="w-full bg-[#E7E7E3] dark:bg-[#27272A] h-1.5 rounded-full overflow-hidden">
+              <p className="text-[11px] text-[slate-500]">{f.description}</p>
+              <div className="w-full bg-[slate-200] dark:bg-[white/[0.08]] h-1.5 rounded-full overflow-hidden">
                 <div
                   className="bg-brand-500 h-full rounded-full transition-all"
                   style={{ width: `${(f.points / f.max) * 100}%` }}

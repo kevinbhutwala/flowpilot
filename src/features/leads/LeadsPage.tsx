@@ -86,15 +86,15 @@ export function LeadsPage() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto py-2 animate-in fade-in duration-150">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E7E7E3] dark:border-[#27272A] pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[slate-200] dark:border-[white/[0.08]] pb-5">
         <div>
-          <span className="text-xs font-mono uppercase tracking-widest text-[#6B6B73] dark:text-[#A1A1AA]">
+          <span className="text-xs font-mono uppercase tracking-widest text-[slate-500] dark:text-[#A1A1AA]">
             {"PIPELINE MANAGEMENT • " + industry.name.toUpperCase()}
           </span>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B0B0F] dark:text-white tracking-tight mt-1">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[slate-900] dark:text-white tracking-tight mt-1">
             {"Priority " + terminology.customers}
           </h1>
-          <p className="text-xs sm:text-sm text-[#6B6B73] dark:text-[#A1A1AA] mt-0.5">
+          <p className="text-xs sm:text-sm text-[slate-500] dark:text-[#A1A1AA] mt-0.5">
             {"Transparently scored by AI based on " + terminology.serviceLabel.toLowerCase() + " intent, appointment readiness, and budget."}
           </p>
         </div>
@@ -119,14 +119,14 @@ export function LeadsPage() {
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="p-4 bg-white dark:bg-[#111114] rounded-2xl border border-[#E7E7E3] dark:border-[#27272A] shadow-xs flex flex-col md:flex-row items-center justify-between gap-3">
+      <div className="p-4 bg-white dark:bg-[#0F0F16] rounded-2xl border border-[slate-200] dark:border-[white/[0.08]] shadow-xs flex flex-col md:flex-row items-center justify-between gap-3">
         <div className="w-full md:w-80">
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={"Search " + terminology.customerPluralLower + ", " + terminology.servicesLabel.toLowerCase() + "..."}
-            leftIcon={<Search className="w-3.5 h-3.5 text-[#6B6B73]" />}
-            className="h-9 text-xs bg-[#F7F7F5] dark:bg-[#1A1A1E] border-[#E7E7E3] dark:border-[#27272A]"
+            leftIcon={<Search className="w-3.5 h-3.5 text-[slate-500]" />}
+            className="h-9 text-xs bg-[#0C0C12] dark:bg-[#1A1A1E] border-[slate-200] dark:border-[white/[0.08]]"
           />
         </div>
 
@@ -149,10 +149,10 @@ export function LeadsPage() {
       </div>
 
       {/* Leads Table */}
-      <div className="bg-white dark:bg-[#111114] rounded-2xl border border-[#E7E7E3] dark:border-[#27272A] shadow-xs overflow-hidden">
+      <div className="bg-white dark:bg-[#0F0F16] rounded-2xl border border-[slate-200] dark:border-[white/[0.08]] shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#F7F7F5] dark:bg-[#1A1A1E] text-[#6B6B73] font-semibold border-b border-[#E7E7E3] dark:border-[#27272A]">
+            <thead className="bg-[#0C0C12] dark:bg-[#1A1A1E] text-[slate-500] font-semibold border-b border-[slate-200] dark:border-[white/[0.08]]">
               <tr>
                 <th className="py-3 px-4">{terminology.customer}</th>
                 <th className="py-3 px-3">{terminology.serviceLabel}</th>
@@ -163,7 +163,7 @@ export function LeadsPage() {
                 <th className="py-3 px-4 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E7E7E3]/60 dark:divide-[#27272A] text-slate-700 dark:text-slate-300">
+            <tbody className="divide-y divide-[slate-200]/60 dark:divide-[white/[0.08]] text-slate-700 dark:text-slate-300">
               {filteredLeads.map((lead) => {
                 const cust = customers.find((c) => c.id === lead.customer_id) || {
                   name: terminology.customer,
@@ -174,14 +174,14 @@ export function LeadsPage() {
                 const statusCfg = getLeadStatusConfig(lead.status);
 
                 return (
-                  <tr key={lead.id} className="hover:bg-[#F7F7F5]/80 dark:hover:bg-[#1A1A1E]/60 transition-colors">
+                  <tr key={lead.id} className="hover:bg-[#0C0C12]/80 dark:hover:bg-[#1A1A1E]/60 transition-colors">
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-2.5">
                         {cust.avatar_url ? (
                           <img
                             src={cust.avatar_url}
                             alt={cust.name}
-                            className="w-8 h-8 rounded-full object-cover shrink-0 ring-1 ring-[#E7E7E3] dark:ring-[#27272A]"
+                            className="w-8 h-8 rounded-full object-cover shrink-0 ring-1 ring-[slate-200] dark:ring-[white/[0.08]]"
                           />
                         ) : (
                           <div className="w-8 h-8 rounded-full bg-brand-50 dark:bg-brand-950 font-bold text-xs text-brand-600 dark:text-brand-400 flex items-center justify-center shrink-0">
@@ -189,14 +189,14 @@ export function LeadsPage() {
                           </div>
                         )}
                         <div>
-                          <span className="font-bold text-[#0B0B0F] dark:text-white block">{cust.name}</span>
-                          <span className="text-[10px] text-[#6B6B73]">{cust.phone}</span>
+                          <span className="font-bold text-[slate-900] dark:text-white block">{cust.name}</span>
+                          <span className="text-[10px] text-[slate-500]">{cust.phone}</span>
                         </div>
                       </div>
                     </td>
 
                     <td className="py-3.5 px-3">
-                      <span className="font-semibold text-[#0B0B0F] dark:text-slate-200">
+                      <span className="font-semibold text-[slate-900] dark:text-slate-200">
                         {lead.treatment_type || lead.intent}
                       </span>
                     </td>
@@ -230,19 +230,19 @@ export function LeadsPage() {
                       </button>
                     </td>
 
-                    <td className="py-3.5 px-3 font-bold text-[#0B0B0F] dark:text-white">
+                    <td className="py-3.5 px-3 font-bold text-[slate-900] dark:text-white">
                       {formatCurrencyINR(lead.estimated_value)}
                     </td>
 
                     <td className="py-3.5 px-3">
                       <div className="flex items-center gap-2">
-                        <div className="w-16 h-1.5 bg-[#F7F7F5] dark:bg-[#1A1A1E] rounded-full overflow-hidden">
+                        <div className="w-16 h-1.5 bg-[#0C0C12] dark:bg-[#1A1A1E] rounded-full overflow-hidden">
                           <div
                             className="h-full bg-emerald-500 rounded-full"
                             style={{ width: lead.probability + "%" }}
                           />
                         </div>
-                        <span className="text-[11px] font-semibold text-[#6B6B73]">{lead.probability}%</span>
+                        <span className="text-[11px] font-semibold text-[slate-500]">{lead.probability}%</span>
                       </div>
                     </td>
 

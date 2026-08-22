@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Sparkles, CheckCircle2, ArrowRight, ShieldCheck, Calculator, Sun, Moon } from 'lucide-react';
+import { Sparkles, CheckCircle2, ArrowRight, ShieldCheck, Calculator, Sun, Moon, Zap } from 'lucide-react';
 import { PRICING_TIERS } from '@/constants';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { useThemeStore } from '@/stores/useThemeStore';
+import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { formatCurrencyINR, cn } from '@/lib/utils';
 
 export function PricingPage() {
@@ -19,30 +20,24 @@ export function PricingPage() {
   const estimatedRecoveredRevenue = estimatedRescuedConversions * 8500; // avg treatment value
 
   return (
-    <div className="min-h-screen bg-[#F7F7F5] dark:bg-[#09090B] text-[#0B0B0F] dark:text-[#F4F4F5] selection:bg-[#0B0B0F] selection:text-white dark:selection:bg-white dark:selection:text-[#09090B] transition-colors duration-200">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#08080C] text-slate-900 dark:text-slate-100 selection:bg-brand-500 selection:text-white font-sans antialiased transition-colors">
       {/* Top Navbar */}
-      <header className="bg-white/80 dark:bg-[#09090B]/80 backdrop-blur-md border-b border-[#E7E7E3] dark:border-[#27272A] sticky top-0 z-30">
+      <header className="bg-white/80 dark:bg-[#08080C]/80 backdrop-blur-xl border-b border-slate-200 dark:border-white/[0.08] sticky top-0 z-30 transition-colors">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#0B0B0F] dark:bg-white flex items-center justify-center text-white dark:text-[#0B0B0F] shadow-xs">
+          <Link to="/" className="flex items-center gap-2.5 group">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-600 flex items-center justify-center text-white shadow-glow group-hover:scale-105 transition-transform">
               <Sparkles className="w-4 h-4" />
             </div>
-            <span className="text-lg font-bold text-[#0B0B0F] dark:text-white tracking-tight">FlowPilot</span>
+            <span className="text-lg font-black text-slate-900 dark:text-white tracking-tight">FlowPilot</span>
           </Link>
 
           <div className="flex items-center gap-3">
-            <button
-              onClick={toggleTheme}
-              className="p-1.5 text-[#6B6B73] hover:text-[#0B0B0F] dark:hover:text-white rounded-lg transition-colors"
-              title="Toggle theme"
-            >
-              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-            </button>
+            <ThemeToggle variant="icon" />
             <Link to="/login">
-              <Button variant="ghost" size="sm" className="text-xs text-[#6B6B73] dark:text-[#A1A1AA]">Sign In</Button>
+              <Button variant="ghost" size="sm" className="text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">Sign In</Button>
             </Link>
             <Link to="/signup">
-              <Button variant="brand" size="sm" className="text-xs font-semibold shadow-xs">Start 14-Day Trial</Button>
+              <Button variant="glow" size="sm" className="text-xs font-bold shadow-glow">Start 14-Day Trial</Button>
             </Link>
           </div>
         </div>
@@ -50,25 +45,25 @@ export function PricingPage() {
 
       {/* Main Header */}
       <div className="py-16 max-w-5xl mx-auto px-4 text-center">
-        <span className="text-xs font-mono uppercase tracking-widest text-[#6B6B73] dark:text-[#A1A1AA] block mb-2">
+        <span className="text-xs font-mono uppercase tracking-widest text-[slate-500] dark:text-[#A1A1AA] block mb-2">
           FAIR & TRANSPARENT PRICING
         </span>
-        <h1 className="text-4xl sm:text-5xl font-extrabold text-[#0B0B0F] dark:text-white tracking-tight">
+        <h1 className="text-4xl sm:text-5xl font-extrabold text-[slate-900] dark:text-white tracking-tight">
           Invest in growth. Eliminate missed revenue.
         </h1>
-        <p className="mt-4 text-sm sm:text-base text-[#6B6B73] dark:text-[#A1A1AA] max-w-2xl mx-auto">
+        <p className="mt-4 text-sm sm:text-base text-[slate-500] dark:text-[#A1A1AA] max-w-2xl mx-auto">
           Start with a 14-day free trial on any plan. Recover just one single high-ticket customer booking and FlowPilot pays for itself for an entire year.
         </p>
 
         {/* Monthly / Yearly Toggle */}
-        <div className="mt-8 inline-flex items-center gap-2 p-1 rounded-xl bg-[#EFEFEA] dark:bg-[#1A1A1E] border border-[#E7E7E3] dark:border-[#27272A]">
+        <div className="mt-8 inline-flex items-center gap-2 p-1 rounded-xl bg-[#EFEFEA] dark:bg-[#1A1A1E] border border-[slate-200] dark:border-[white/[0.08]]">
           <button
             onClick={() => setBillingCycle('monthly')}
             className={cn(
               'px-4 py-1.5 text-xs font-bold rounded-lg transition-all',
               billingCycle === 'monthly'
-                ? 'bg-white dark:bg-[#111114] text-[#0B0B0F] dark:text-white shadow-2xs font-bold'
-                : 'text-[#6B6B73] hover:text-[#0B0B0F] dark:hover:text-white'
+                ? 'bg-white dark:bg-[#0F0F16] text-[slate-900] dark:text-white shadow-2xs font-bold'
+                : 'text-[slate-500] hover:text-[slate-900] dark:hover:text-white'
             )}
           >
             Monthly Billing
@@ -78,8 +73,8 @@ export function PricingPage() {
             className={cn(
               'px-4 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5',
               billingCycle === 'yearly'
-                ? 'bg-white dark:bg-[#111114] text-[#0B0B0F] dark:text-white shadow-2xs font-bold'
-                : 'text-[#6B6B73] hover:text-[#0B0B0F] dark:hover:text-white'
+                ? 'bg-white dark:bg-[#0F0F16] text-[slate-900] dark:text-white shadow-2xs font-bold'
+                : 'text-[slate-500] hover:text-[slate-900] dark:hover:text-white'
             )}
           >
             <span>Annual Billing</span>
@@ -111,18 +106,18 @@ export function PricingPage() {
 
               <div className="space-y-4">
                 <div>
-                  <h3 className="text-xl font-bold text-[#0B0B0F] dark:text-white">{tier.name}</h3>
-                  <p className="text-xs text-[#6B6B73] dark:text-[#A1A1AA] mt-1">{tier.tagline}</p>
+                  <h3 className="text-xl font-bold text-[slate-900] dark:text-white">{tier.name}</h3>
+                  <p className="text-xs text-[slate-500] dark:text-[#A1A1AA] mt-1">{tier.tagline}</p>
                 </div>
 
                 <div className="flex items-baseline gap-1">
-                  <span className="text-3xl font-black text-[#0B0B0F] dark:text-white">{formatCurrencyINR(price)}</span>
-                  <span className="text-xs text-[#6B6B73] font-medium">/ month</span>
+                  <span className="text-3xl font-black text-[slate-900] dark:text-white">{formatCurrencyINR(price)}</span>
+                  <span className="text-xs text-[slate-500] font-medium">/ month</span>
                 </div>
 
-                <div className="space-y-2.5 pt-4 border-t border-[#E7E7E3] dark:border-[#27272A] text-xs">
+                <div className="space-y-2.5 pt-4 border-t border-[slate-200] dark:border-[white/[0.08]] text-xs">
                   {tier.features.map((feat, idx) => (
-                    <div key={idx} className="flex items-start gap-2 text-[#0B0B0F] dark:text-slate-300">
+                    <div key={idx} className="flex items-start gap-2 text-[slate-900] dark:text-slate-300">
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                       <span>{feat}</span>
                     </div>
@@ -147,17 +142,17 @@ export function PricingPage() {
       {/* WITHOUT VS WITH FLOWPILOT COMPARISON */}
       <div className="max-w-5xl mx-auto px-4 pb-16">
         <div className="text-center mb-8">
-          <span className="text-xs font-mono uppercase tracking-widest text-[#6B6B73] dark:text-[#A1A1AA] block mb-1">
+          <span className="text-xs font-mono uppercase tracking-widest text-[slate-500] dark:text-[#A1A1AA] block mb-1">
             WHY IT IS WORTH IT
           </span>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0B0B0F] dark:text-white tracking-tight">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-[slate-900] dark:text-white tracking-tight">
             The difference FlowPilot makes every day
           </h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
           {/* Without FlowPilot */}
-          <div className="p-6 rounded-2xl bg-white dark:bg-[#111114] border border-red-200 dark:border-red-950/60 shadow-xs space-y-4">
+          <div className="p-6 rounded-2xl bg-white dark:bg-[#0F0F16] border border-red-200 dark:border-red-950/60 shadow-xs space-y-4">
             <div className="flex items-center gap-2 text-red-600 dark:text-red-400 font-bold uppercase tracking-wider text-xs">
               <span>✕ Without FlowPilot</span>
             </div>
@@ -182,7 +177,7 @@ export function PricingPage() {
           </div>
 
           {/* With FlowPilot */}
-          <div className="p-6 rounded-2xl bg-white dark:bg-[#111114] border border-emerald-200 dark:border-emerald-950/60 shadow-xs space-y-4">
+          <div className="p-6 rounded-2xl bg-white dark:bg-[#0F0F16] border border-emerald-200 dark:border-emerald-950/60 shadow-xs space-y-4">
             <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-bold uppercase tracking-wider text-xs">
               <span>✓ With FlowPilot</span>
             </div>
@@ -210,7 +205,7 @@ export function PricingPage() {
 
       {/* ROI CALCULATOR SECTION */}
       <div className="max-w-4xl mx-auto px-4 pb-20">
-        <Card className="p-6 sm:p-8 bg-[#0B0B0F] dark:bg-[#111114] text-white shadow-float border-[#27272A]">
+        <Card className="p-6 sm:p-8 bg-[slate-900] dark:bg-[#0F0F16] text-white shadow-float border-[white/[0.08]]">
           <div className="flex items-center gap-2.5 text-brand-400 font-bold text-xs uppercase tracking-wider mb-2">
             <Calculator className="w-4 h-4" />
             <span>Interactive Clinic ROI Estimator</span>

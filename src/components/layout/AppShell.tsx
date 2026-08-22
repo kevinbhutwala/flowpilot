@@ -43,7 +43,7 @@ export function AppShell() {
 
   return (
     <CommandPaletteProvider>
-      <div className="flex h-screen w-screen overflow-hidden bg-[#F7F7F5] dark:bg-[#09090B] text-[#0B0B0F] dark:text-[#F4F4F5] transition-colors duration-150">
+      <div className="flex h-screen w-screen overflow-hidden bg-slate-50 dark:bg-[#08080C] text-slate-900 dark:text-slate-100 transition-colors duration-150 font-sans antialiased">
         {/* Desktop Sidebar (Fixed width) */}
         <div className="hidden md:flex h-full shrink-0">
           <Sidebar onOpenAskAi={() => setIsAskAiModalOpen(true)} />
@@ -57,10 +57,10 @@ export function AppShell() {
               onClick={() => setMobileMenuOpen(false)}
               aria-hidden="true"
             />
-            <div className="relative w-64 h-full bg-white dark:bg-[#111114] shadow-2xl z-10 flex flex-col animate-in slide-in-from-left duration-200">
+            <div className="relative w-64 h-full bg-white dark:bg-[#0F0F16] shadow-2xl z-10 flex flex-col animate-in slide-in-from-left duration-200 border-r border-slate-200 dark:border-white/[0.08]">
               <button
                 onClick={() => setMobileMenuOpen(false)}
-                className="absolute top-3 right-3 text-[#6B6B73] hover:text-[#0B0B0F] dark:hover:text-white p-1 rounded-lg"
+                className="absolute top-3 right-3 text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 rounded-lg"
                 aria-label="Close menu"
               >
                 <X className="w-5 h-5" />
@@ -83,7 +83,7 @@ export function AppShell() {
             onOpenAskAi={() => setIsAskAiModalOpen(true)}
           />
           <DemoHelperBar onOpenIndustryModal={() => setIsIndustryModalOpen(true)} />
-          <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-[#F7F7F5] dark:bg-[#09090B] transition-colors">
+          <main className="flex-1 overflow-y-auto p-3 sm:p-5 lg:p-7 bg-slate-50 dark:bg-[#08080C] transition-colors">
             <Outlet />
           </main>
         </div>

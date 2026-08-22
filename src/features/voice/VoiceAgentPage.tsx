@@ -194,15 +194,15 @@ export function VoiceAgentPage() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto animate-in fade-in duration-200 text-xs">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E7E7E3] dark:border-[#27272A] pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[slate-200] dark:border-[white/[0.08]] pb-5">
         <div>
-          <span className="text-xs font-mono uppercase tracking-widest text-[#6B6B73] dark:text-[#A1A1AA]">
+          <span className="text-xs font-mono uppercase tracking-widest text-[slate-500] dark:text-[#A1A1AA]">
             VOICE AI RECEPTIONIST • {industry.name.toUpperCase()}
           </span>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B0B0F] dark:text-white tracking-tight mt-1">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[slate-900] dark:text-white tracking-tight mt-1">
             Autonomous Voice Operations
           </h1>
-          <p className="text-xs sm:text-sm text-[#6B6B73] dark:text-[#A1A1AA] mt-0.5">
+          <p className="text-xs sm:text-sm text-[slate-500] dark:text-[#A1A1AA] mt-0.5">
             Handles after-hours inbound calls, screens high-intent {terminology.opportunityLabel.toLowerCase()}, and books {terminology.appointments.toLowerCase()} in natural Hindi/English.
           </p>
         </div>
@@ -216,21 +216,21 @@ export function VoiceAgentPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left: Call Simulation Center (7 cols) */}
         <div className="lg:col-span-7 space-y-4">
-          <div className="p-6 rounded-3xl bg-white dark:bg-[#111114] border border-[#E7E7E3] dark:border-[#27272A] shadow-xs space-y-6">
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#0F0F16] border border-[slate-200] dark:border-[white/[0.08]] shadow-xs space-y-6">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className={cn(
                   "w-12 h-12 rounded-2xl flex items-center justify-center transition-colors",
-                  callActive ? "bg-emerald-500 text-white animate-pulse" : "bg-[#F7F7F5] dark:bg-[#1A1A1E] text-[#0B0B0F] dark:text-white"
+                  callActive ? "bg-emerald-500 text-white animate-pulse" : "bg-[#0C0C12] dark:bg-[#1A1A1E] text-[slate-900] dark:text-white"
                 )}>
                   <PhoneCall className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-[#0B0B0F] dark:text-white">
+                  <h3 className="text-sm font-bold text-[slate-900] dark:text-white">
                     {industry.businessName} Inbound Line
                   </h3>
-                  <span className="text-[11px] text-[#6B6B73]">
-                    Status: <strong className="text-[#0B0B0F] dark:text-white capitalize">{callState}</strong>
+                  <span className="text-[11px] text-[slate-500]">
+                    Status: <strong className="text-[slate-900] dark:text-white capitalize">{callState}</strong>
                   </span>
                 </div>
               </div>
@@ -250,39 +250,39 @@ export function VoiceAgentPage() {
 
             {/* Quick Test Scenarios */}
             {!callActive && (
-              <div className="space-y-3 pt-2 border-t border-[#E7E7E3] dark:border-[#27272A]">
-                <span className="text-[11px] font-bold text-[#0B0B0F] dark:text-white block">
+              <div className="space-y-3 pt-2 border-t border-[slate-200] dark:border-[white/[0.08]]">
+                <span className="text-[11px] font-bold text-[slate-900] dark:text-white block">
                   Select Call Simulation Scenario:
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <button
                     onClick={() => startScenario("high_intent")}
-                    className="p-3 rounded-2xl bg-[#F7F7F5] dark:bg-[#1A1A1E] border border-[#E7E7E3] dark:border-[#27272A] hover:border-brand-500 text-left transition-all group"
+                    className="p-3 rounded-2xl bg-[#0C0C12] dark:bg-[#1A1A1E] border border-[slate-200] dark:border-[white/[0.08]] hover:border-brand-500 text-left transition-all group"
                   >
-                    <span className="font-bold text-[#0B0B0F] dark:text-white block group-hover:text-brand-500">
+                    <span className="font-bold text-[slate-900] dark:text-white block group-hover:text-brand-500">
                       {service1.name} Booking
                     </span>
-                    <span className="text-[10px] text-[#6B6B73] mt-0.5 block">High intent weekend slot</span>
+                    <span className="text-[10px] text-[slate-500] mt-0.5 block">High intent weekend slot</span>
                   </button>
 
                   <button
                     onClick={() => startScenario("urgent")}
-                    className="p-3 rounded-2xl bg-[#F7F7F5] dark:bg-[#1A1A1E] border border-[#E7E7E3] dark:border-[#27272A] hover:border-brand-500 text-left transition-all group"
+                    className="p-3 rounded-2xl bg-[#0C0C12] dark:bg-[#1A1A1E] border border-[slate-200] dark:border-[white/[0.08]] hover:border-brand-500 text-left transition-all group"
                   >
-                    <span className="font-bold text-[#0B0B0F] dark:text-white block group-hover:text-brand-500">
+                    <span className="font-bold text-[slate-900] dark:text-white block group-hover:text-brand-500">
                       Urgent Requirement
                     </span>
-                    <span className="text-[10px] text-[#6B6B73] mt-0.5 block">Same-day safety dispatch</span>
+                    <span className="text-[10px] text-[slate-500] mt-0.5 block">Same-day safety dispatch</span>
                   </button>
 
                   <button
                     onClick={() => startScenario("quote")}
-                    className="p-3 rounded-2xl bg-[#F7F7F5] dark:bg-[#1A1A1E] border border-[#E7E7E3] dark:border-[#27272A] hover:border-brand-500 text-left transition-all group"
+                    className="p-3 rounded-2xl bg-[#0C0C12] dark:bg-[#1A1A1E] border border-[slate-200] dark:border-[white/[0.08]] hover:border-brand-500 text-left transition-all group"
                   >
-                    <span className="font-bold text-[#0B0B0F] dark:text-white block group-hover:text-brand-500">
+                    <span className="font-bold text-[slate-900] dark:text-white block group-hover:text-brand-500">
                       Pricing & EMI Quote
                     </span>
-                    <span className="text-[10px] text-[#6B6B73] mt-0.5 block">Package discovery</span>
+                    <span className="text-[10px] text-[slate-500] mt-0.5 block">Package discovery</span>
                   </button>
                 </div>
               </div>
@@ -290,13 +290,13 @@ export function VoiceAgentPage() {
 
             {/* Live Transcript Stream */}
             {callActive && (
-              <div className="space-y-3 pt-2 border-t border-[#E7E7E3] dark:border-[#27272A]">
-                <div className="flex items-center justify-between text-[11px] text-[#6B6B73]">
+              <div className="space-y-3 pt-2 border-t border-[slate-200] dark:border-[white/[0.08]]">
+                <div className="flex items-center justify-between text-[11px] text-[slate-500]">
                   <span>Live Speech-to-Text Transcript</span>
                   <span>Agent State: <strong>{agentStatus}</strong></span>
                 </div>
 
-                <div className="h-64 overflow-y-auto p-4 rounded-2xl bg-[#F7F7F5] dark:bg-[#09090B] border border-[#E7E7E3] dark:border-[#27272A] space-y-3">
+                <div className="h-64 overflow-y-auto p-4 rounded-2xl bg-[#0C0C12] dark:bg-[#09090B] border border-[slate-200] dark:border-[white/[0.08]] space-y-3">
                   {transcript.map((item, idx) => (
                     <div
                       key={idx}
@@ -304,7 +304,7 @@ export function VoiceAgentPage() {
                         "p-3 rounded-xl text-xs max-w-[85%] leading-relaxed",
                         item.speaker === "assistant"
                           ? "bg-brand-500 text-white ml-auto"
-                          : "bg-white dark:bg-[#111114] text-[#0B0B0F] dark:text-white border border-[#E7E7E3] dark:border-[#27272A]"
+                          : "bg-white dark:bg-[#0F0F16] text-[slate-900] dark:text-white border border-[slate-200] dark:border-[white/[0.08]]"
                       )}
                     >
                       <span className="text-[9px] block opacity-80 mb-0.5 uppercase font-mono">
@@ -322,11 +322,11 @@ export function VoiceAgentPage() {
 
         {/* Right: Live Extracted Structured Data (5 cols) */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="p-6 rounded-3xl bg-white dark:bg-[#111114] border border-[#E7E7E3] dark:border-[#27272A] shadow-xs space-y-5">
-            <div className="flex items-center justify-between border-b border-[#E7E7E3] dark:border-[#27272A] pb-3">
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#0F0F16] border border-[slate-200] dark:border-[white/[0.08]] shadow-xs space-y-5">
+            <div className="flex items-center justify-between border-b border-[slate-200] dark:border-[white/[0.08]] pb-3">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-brand-500" />
-                <span className="font-bold text-sm text-[#0B0B0F] dark:text-white">
+                <span className="font-bold text-sm text-[slate-900] dark:text-white">
                   Real-Time Lead Extraction
                 </span>
               </div>
@@ -336,30 +336,30 @@ export function VoiceAgentPage() {
             </div>
 
             <div className="space-y-3">
-              <div className="p-3 rounded-2xl bg-[#F7F7F5] dark:bg-[#1A1A1E] border border-[#E7E7E3] dark:border-[#27272A]">
-                <span className="text-[10px] text-[#6B6B73] block uppercase">Caller Name</span>
-                <span className="font-bold text-[#0B0B0F] dark:text-white text-xs mt-0.5 block">
+              <div className="p-3 rounded-2xl bg-[#0C0C12] dark:bg-[#1A1A1E] border border-[slate-200] dark:border-[white/[0.08]]">
+                <span className="text-[10px] text-[slate-500] block uppercase">Caller Name</span>
+                <span className="font-bold text-[slate-900] dark:text-white text-xs mt-0.5 block">
                   {extractedData.callerName || "Waiting for caller..."}
                 </span>
               </div>
 
-              <div className="p-3 rounded-2xl bg-[#F7F7F5] dark:bg-[#1A1A1E] border border-[#E7E7E3] dark:border-[#27272A]">
-                <span className="text-[10px] text-[#6B6B73] block uppercase">{terminology.serviceLabel} Inquired</span>
+              <div className="p-3 rounded-2xl bg-[#0C0C12] dark:bg-[#1A1A1E] border border-[slate-200] dark:border-[white/[0.08]]">
+                <span className="text-[10px] text-[slate-500] block uppercase">{terminology.serviceLabel} Inquired</span>
                 <span className="font-bold text-brand-600 dark:text-brand-400 text-xs mt-0.5 block">
                   {extractedData.concern || service1.name}
                 </span>
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
-                <div className="p-3 rounded-2xl bg-[#F7F7F5] dark:bg-[#1A1A1E] border border-[#E7E7E3] dark:border-[#27272A]">
-                  <span className="text-[10px] text-[#6B6B73] block uppercase">Urgency</span>
+                <div className="p-3 rounded-2xl bg-[#0C0C12] dark:bg-[#1A1A1E] border border-[slate-200] dark:border-[white/[0.08]]">
+                  <span className="text-[10px] text-[slate-500] block uppercase">Urgency</span>
                   <span className="font-bold text-red-600 text-xs mt-0.5 block">
                     {extractedData.urgency || "NORMAL"}
                   </span>
                 </div>
 
-                <div className="p-3 rounded-2xl bg-[#F7F7F5] dark:bg-[#1A1A1E] border border-[#E7E7E3] dark:border-[#27272A]">
-                  <span className="text-[10px] text-[#6B6B73] block uppercase">Est. {terminology.valueLabel}</span>
+                <div className="p-3 rounded-2xl bg-[#0C0C12] dark:bg-[#1A1A1E] border border-[slate-200] dark:border-[white/[0.08]]">
+                  <span className="text-[10px] text-[slate-500] block uppercase">Est. {terminology.valueLabel}</span>
                   <span className="font-bold text-emerald-600 text-xs mt-0.5 block">
                     {formatCurrencyINR(extractedData.estimatedValue || service1.avgValue)}
                   </span>

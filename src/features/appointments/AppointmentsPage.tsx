@@ -89,15 +89,15 @@ export function AppointmentsPage() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto py-2 animate-in fade-in duration-150 text-xs">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E7E7E3] dark:border-[#27272A] pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[slate-200] dark:border-[white/[0.08]] pb-5">
         <div>
-          <span className="text-xs font-mono uppercase tracking-widest text-[#6B6B73] dark:text-[#A1A1AA]">
+          <span className="text-xs font-mono uppercase tracking-widest text-[slate-500] dark:text-[#A1A1AA]">
             {"SCHEDULE & CALENDAR • " + industry.name.toUpperCase()}
           </span>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B0B0F] dark:text-white tracking-tight mt-1">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[slate-900] dark:text-white tracking-tight mt-1">
             {terminology.appointments + " Calendar"}
           </h1>
-          <p className="text-xs sm:text-sm text-[#6B6B73] dark:text-[#A1A1AA] mt-0.5">
+          <p className="text-xs sm:text-sm text-[slate-500] dark:text-[#A1A1AA] mt-0.5">
             {"Confirmed " + terminology.appointments.toLowerCase() + " and estimated revenue pipeline."}
           </p>
         </div>
@@ -125,7 +125,7 @@ export function AppointmentsPage() {
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex items-center gap-2 border-b border-[#E7E7E3] dark:border-[#27272A] pb-3 text-xs">
+      <div className="flex items-center gap-2 border-b border-[slate-200] dark:border-[white/[0.08]] pb-3 text-xs">
         {["all", "confirmed", "completed", "cancelled"].map((st) => (
           <button
             key={st}
@@ -133,8 +133,8 @@ export function AppointmentsPage() {
             className={cn(
               "px-3 py-1.5 rounded-lg font-bold capitalize transition-all",
               tabFilter === st
-                ? "bg-[#0B0B0F] text-white dark:bg-white dark:text-[#0B0B0F] shadow-2xs"
-                : "text-[#6B6B73] hover:text-[#0B0B0F] dark:hover:text-white"
+                ? "bg-[slate-900] text-white dark:bg-white dark:text-[slate-900] shadow-2xs"
+                : "text-[slate-500] hover:text-[slate-900] dark:hover:text-white"
             )}
           >
             {st} ({appointments.filter((a) => (st === "all" ? true : a.status === st)).length})
@@ -145,9 +145,9 @@ export function AppointmentsPage() {
       {/* Appointment Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {filteredAppointments.length === 0 ? (
-          <div className="col-span-full p-12 text-center text-[#6B6B73] space-y-2">
+          <div className="col-span-full p-12 text-center text-[slate-500] space-y-2">
             <Calendar className="w-6 h-6 mx-auto text-brand-500" />
-            <p className="font-bold text-xs text-[#0B0B0F] dark:text-white">No bookings in this tab</p>
+            <p className="font-bold text-xs text-[slate-900] dark:text-white">No bookings in this tab</p>
             <p className="text-[11px]">Click "New {terminology.appointment}" to schedule a slot.</p>
           </div>
         ) : (
@@ -161,11 +161,11 @@ export function AppointmentsPage() {
             return (
               <div
                 key={apt.id}
-                className="p-5 rounded-2xl bg-white dark:bg-[#111114] border border-[#E7E7E3] dark:border-[#27272A] shadow-xs space-y-4 flex flex-col justify-between"
+                className="p-5 rounded-2xl bg-white dark:bg-[#0F0F16] border border-[slate-200] dark:border-[white/[0.08]] shadow-xs space-y-4 flex flex-col justify-between"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-mono uppercase font-bold text-[#6B6B73]">
+                    <span className="text-xs font-mono uppercase font-bold text-[slate-500]">
                       {new Date(apt.start_time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                     </span>
                     <Badge variant={apt.status === "confirmed" ? "brand" : apt.status === "completed" ? "success" : "warning"} size="sm">
@@ -174,20 +174,20 @@ export function AppointmentsPage() {
                   </div>
 
                   <div>
-                    <h3 className="font-bold text-sm text-[#0B0B0F] dark:text-white">{cust.name}</h3>
+                    <h3 className="font-bold text-sm text-[slate-900] dark:text-white">{cust.name}</h3>
                     <p className="text-xs text-brand-600 dark:text-brand-400 font-semibold mt-0.5">
                       {apt.treatment_type || apt.title}
                     </p>
-                    <p className="text-[11px] text-[#6B6B73] mt-1 font-mono">{cust.phone}</p>
+                    <p className="text-[11px] text-[slate-500] mt-1 font-mono">{cust.phone}</p>
                     {apt.notes && (
-                      <p className="text-[11px] text-[#6B6B73] italic mt-1 bg-[#F7F7F5] dark:bg-[#1A1A1E] p-1.5 rounded border border-[#E7E7E3] dark:border-[#27272A]">
+                      <p className="text-[11px] text-[slate-500] italic mt-1 bg-[#0C0C12] dark:bg-[#1A1A1E] p-1.5 rounded border border-[slate-200] dark:border-[white/[0.08]]">
                         "{apt.notes}"
                       </p>
                     )}
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-[#E7E7E3]/60 dark:border-[#27272A] flex items-center justify-between">
+                <div className="pt-3 border-t border-[slate-200]/60 dark:border-[white/[0.08]] flex items-center justify-between">
                   <span className="font-bold text-emerald-600 text-xs">
                     {formatCurrencyINR(apt.estimated_revenue)}
                   </span>
@@ -236,7 +236,7 @@ export function AppointmentsPage() {
       >
         <form onSubmit={handleCreateAppointment} className="space-y-3.5 text-xs">
           <div>
-            <label className="block font-bold text-[#0B0B0F] dark:text-white mb-1">
+            <label className="block font-bold text-[slate-900] dark:text-white mb-1">
               Select {terminology.customer} *
             </label>
             <Select
@@ -253,7 +253,7 @@ export function AppointmentsPage() {
           </div>
 
           <div>
-            <label className="block font-bold text-[#0B0B0F] dark:text-white mb-1">
+            <label className="block font-bold text-[slate-900] dark:text-white mb-1">
               {terminology.serviceLabel} *
             </label>
             <Select
@@ -275,7 +275,7 @@ export function AppointmentsPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-bold text-[#0B0B0F] dark:text-white mb-1">Date *</label>
+              <label className="block font-bold text-[slate-900] dark:text-white mb-1">Date *</label>
               <Input
                 type="date"
                 value={bookingDate}
@@ -285,7 +285,7 @@ export function AppointmentsPage() {
               />
             </div>
             <div>
-              <label className="block font-bold text-[#0B0B0F] dark:text-white mb-1">Deal Value (INR)</label>
+              <label className="block font-bold text-[slate-900] dark:text-white mb-1">Deal Value (INR)</label>
               <Input
                 type="number"
                 value={bookingRevenue}
@@ -296,7 +296,7 @@ export function AppointmentsPage() {
           </div>
 
           <div>
-            <label className="block font-bold text-[#0B0B0F] dark:text-white mb-1">Notes</label>
+            <label className="block font-bold text-[slate-900] dark:text-white mb-1">Notes</label>
             <Input
               value={bookingNotes}
               onChange={(e) => setBookingNotes(e.target.value)}

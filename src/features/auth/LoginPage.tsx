@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Sparkles, Lock, Mail, PlayCircle, Sun, Moon } from 'lucide-react';
+import { Sparkles, Lock, Mail, PlayCircle, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useThemeStore } from '@/stores/useThemeStore';
+import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/feedback/ToastContext';
@@ -10,7 +11,6 @@ import { useToast } from '@/components/feedback/ToastContext';
 export function LoginPage() {
   const navigate = useNavigate();
   const { login, enableDemoMode } = useAuthStore();
-  const { isDark, toggleTheme } = useThemeStore();
   const toast = useToast();
 
   const [email, setEmail] = useState('dr.mehta@aestheticsdental.in');
@@ -38,32 +38,24 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F7F5] dark:bg-[#09090B] text-[#0B0B0F] dark:text-[#F4F4F5] flex flex-col justify-between selection:bg-[#0B0B0F] selection:text-white dark:selection:bg-white dark:selection:text-[#09090B] relative overflow-hidden transition-colors duration-200">
-      {/* Background Subtle Gradient Blobs */}
-      <div className="absolute top-0 right-0 w-[550px] h-[550px] bg-gradient-to-bl from-indigo-50 via-purple-50/60 to-transparent dark:from-indigo-950/20 dark:via-purple-950/10 dark:to-transparent rounded-full blur-3xl pointer-events-none -z-10" />
-      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-gradient-to-tr from-emerald-50/70 via-blue-50/40 to-transparent dark:from-emerald-950/15 dark:via-blue-950/10 dark:to-transparent rounded-full blur-3xl pointer-events-none -z-10" />
+    <div className="min-h-screen bg-[#08080C] text-slate-100 flex flex-col justify-between selection:bg-brand-500 selection:text-white relative overflow-hidden font-sans antialiased">
+      {/* Ambient background glows */}
+      <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-gradient-to-bl from-brand-600/20 via-indigo-600/10 to-transparent rounded-full blur-3xl pointer-events-none -z-10" />
+      <div className="absolute bottom-0 left-1/4 w-[500px] h-[500px] bg-gradient-to-tr from-emerald-500/15 via-blue-500/10 to-transparent rounded-full blur-3xl pointer-events-none -z-10" />
 
       {/* Header */}
-      <header className="px-6 sm:px-12 py-4 flex items-center justify-between border-b border-[#E7E7E3] dark:border-[#27272A] bg-white/80 dark:bg-[#09090B]/80 backdrop-blur-md sticky top-0 z-30 transition-colors">
+      <header className="px-6 sm:px-12 py-4 flex items-center justify-between border-b border-white/[0.08] bg-[#08080C]/80 backdrop-blur-xl sticky top-0 z-30">
         <Link to="/" className="flex items-center gap-2.5 group">
-          <div className="w-8 h-8 rounded-lg bg-[#0B0B0F] dark:bg-white flex items-center justify-center text-white dark:text-[#0B0B0F] shadow-xs group-hover:scale-105 transition-transform">
+          <div className="w-8 h-8 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-glow group-hover:scale-105 transition-transform">
             <Sparkles className="w-4 h-4" />
           </div>
-          <span className="text-lg font-bold text-[#0B0B0F] dark:text-white tracking-tight">FlowPilot</span>
+          <span className="text-lg font-black text-white tracking-tight">FlowPilot</span>
         </Link>
 
         <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="p-2 text-[#6B6B73] hover:text-[#0B0B0F] dark:hover:text-white rounded-lg hover:bg-[#EFEFEA] dark:hover:bg-[#1A1A1E] transition-colors"
-            title="Toggle theme"
-            aria-label="Toggle theme"
-          >
-            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
+          <ThemeToggle variant="icon" />
           <Link to="/signup">
-            <Button variant="outline" size="sm" className="font-semibold text-xs border-[#E7E7E3] dark:border-[#27272A]">
+            <Button variant="outline" size="sm" className="font-bold text-xs bg-white/5 border-white/10 text-white hover:bg-white/10">
               Start Free Trial →
             </Button>
           </Link>
@@ -72,29 +64,33 @@ export function LoginPage() {
 
       {/* Center Auth Card */}
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6 z-10 my-8 sm:my-12">
-        <div className="w-full max-w-md bg-white dark:bg-[#111114] border border-[#E7E7E3] dark:border-[#27272A] rounded-3xl p-6 sm:p-10 shadow-xl dark:shadow-2xl dark:shadow-black/60 relative transition-colors">
+        <div className="w-full max-w-md bg-[#0F0F16]/95 border border-white/[0.08] rounded-3xl p-6 sm:p-10 shadow-float backdrop-blur-2xl relative">
           <div className="space-y-6">
             <div>
-              <h2 className="text-2xl font-extrabold text-[#0B0B0F] dark:text-white tracking-tight">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/20 text-brand-400 text-[10px] font-mono font-bold mb-3">
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>Enterprise Grade Security</span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
                 Sign in to your practice
               </h2>
-              <p className="text-xs sm:text-sm text-[#6B6B73] dark:text-[#A1A1AA] mt-1.5">
+              <p className="text-xs sm:text-sm text-slate-400 mt-1.5">
                 Access your real-time patient inbox, priority scoring, and revenue recovery queue.
               </p>
             </div>
 
             {/* Instant Demo Quick Launcher */}
-            <div className="p-4 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/50 flex items-center justify-between gap-3 transition-colors">
+            <div className="p-4 rounded-2xl bg-gradient-to-r from-brand-600/20 via-indigo-600/10 to-brand-600/5 border border-brand-500/30 flex items-center justify-between gap-3">
               <div>
-                <p className="text-xs font-bold text-indigo-950 dark:text-indigo-200">Explore Live Demo</p>
-                <p className="text-[11px] text-indigo-700 dark:text-indigo-400">Preloaded with 30 dental leads & ₹72k pipeline.</p>
+                <p className="text-xs font-bold text-white">Explore Instant Demo</p>
+                <p className="text-[11px] text-slate-400">Preloaded with 30 leads & ₹72,000 revenue pipeline.</p>
               </div>
               <Button
-                variant="brand"
+                variant="glow"
                 size="sm"
                 onClick={handleExploreDemo}
                 leftIcon={<PlayCircle className="w-3.5 h-3.5" />}
-                className="text-xs shrink-0 font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs"
+                className="text-xs shrink-0 font-bold shadow-glow"
               >
                 Launch Demo
               </Button>
@@ -102,22 +98,22 @@ export function LoginPage() {
 
             <form onSubmit={handleSubmit} className="space-y-4 text-xs">
               <div>
-                <label className="block font-semibold text-[#0B0B0F] dark:text-[#E4E4E7] mb-1">Email Address</label>
+                <label className="block font-bold text-slate-200 mb-1.5">Email Address</label>
                 <Input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="dr.mehta@clinic.com"
-                  leftIcon={<Mail className="w-4 h-4 text-[#6B6B73] dark:text-[#A1A1AA]" />}
-                  className="bg-[#F7F7F5] dark:bg-[#1A1A1E] border-[#E7E7E3] dark:border-[#27272A] text-[#0B0B0F] dark:text-white focus:bg-white dark:focus:bg-[#16161A] h-10 text-xs"
+                  leftIcon={<Mail className="w-4 h-4 text-slate-500" />}
+                  className="bg-black/30 border-white/10 text-white placeholder:text-slate-600 focus:border-brand-500 h-10 text-xs rounded-xl"
                   required
                 />
               </div>
 
               <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="font-semibold text-[#0B0B0F] dark:text-[#E4E4E7]">Password</label>
-                  <a href="#" className="text-[11px] text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 font-semibold">
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="font-bold text-slate-200">Password</label>
+                  <a href="#" className="text-[11px] text-brand-400 hover:text-brand-300 font-semibold">
                     Forgot password?
                   </a>
                 </div>
@@ -126,8 +122,8 @@ export function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  leftIcon={<Lock className="w-4 h-4 text-[#6B6B73] dark:text-[#A1A1AA]" />}
-                  className="bg-[#F7F7F5] dark:bg-[#1A1A1E] border-[#E7E7E3] dark:border-[#27272A] text-[#0B0B0F] dark:text-white focus:bg-white dark:focus:bg-[#16161A] h-10 text-xs"
+                  leftIcon={<Lock className="w-4 h-4 text-slate-500" />}
+                  className="bg-black/30 border-white/10 text-white placeholder:text-slate-600 focus:border-brand-500 h-10 text-xs rounded-xl"
                   required
                 />
               </div>
@@ -135,19 +131,19 @@ export function LoginPage() {
               <div className="pt-2">
                 <Button
                   type="submit"
-                  variant="brand"
+                  variant="glow"
                   size="md"
                   isLoading={isLoading}
-                  className="w-full font-bold shadow-lg shadow-indigo-500/25 h-11 text-sm bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white"
+                  className="w-full font-black shadow-glow h-11 text-xs sm:text-sm tracking-wide"
                 >
-                  Sign In to FlowPilot
+                  Sign In to FlowPilot →
                 </Button>
               </div>
             </form>
 
-            <div className="pt-4 border-t border-[#E7E7E3] dark:border-[#27272A] text-center text-xs text-[#6B6B73] dark:text-[#A1A1AA]">
+            <div className="pt-4 border-t border-white/[0.08] text-center text-xs text-slate-400">
               Don't have an account?{' '}
-              <Link to="/signup" className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 font-bold">
+              <Link to="/signup" className="text-brand-400 hover:text-brand-300 font-bold">
                 Start 14-day free trial
               </Link>
             </div>
@@ -156,7 +152,7 @@ export function LoginPage() {
       </main>
 
       {/* Footer */}
-      <footer className="px-6 sm:px-12 py-5 text-center text-xs text-[#6B6B73] dark:text-[#A1A1AA] border-t border-[#E7E7E3] dark:border-[#27272A] bg-white dark:bg-[#09090B] transition-colors">
+      <footer className="px-6 sm:px-12 py-5 text-center text-xs text-slate-500 border-t border-white/[0.08] bg-[#08080C]/80">
         © 2026 FlowPilot Inc. Practice intelligence secured with Supabase PostgreSQL Row Level Security.
       </footer>
     </div>

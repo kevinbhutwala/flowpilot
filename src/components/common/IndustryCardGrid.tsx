@@ -29,7 +29,7 @@ export function IndustryCardGrid({
               "group relative p-5 rounded-2xl border transition-all duration-200 cursor-pointer flex flex-col justify-between select-none text-left",
               isSelected
                 ? "bg-white dark:bg-[#1A1A1E] border-brand-500 ring-2 ring-brand-500/20 shadow-md"
-                : "bg-white dark:bg-[#111114] border-[#E7E7E3] dark:border-[#27272A] hover:border-brand-300 dark:hover:border-brand-700/60 hover:shadow-xs"
+                : "bg-white dark:bg-[#0F0F16] border-[slate-200] dark:border-[white/[0.08]] hover:border-brand-300 dark:hover:border-brand-700/60 hover:shadow-xs"
             )}
           >
             <div>
@@ -40,7 +40,7 @@ export function IndustryCardGrid({
                     "w-10 h-10 rounded-xl flex items-center justify-center transition-colors",
                     isSelected
                       ? "bg-brand-500 text-white shadow-xs"
-                      : "bg-[#F7F7F5] dark:bg-[#1A1A1E] text-[#0B0B0F] dark:text-white group-hover:bg-brand-50 dark:group-hover:bg-brand-950/60 group-hover:text-brand-600 dark:group-hover:text-brand-400"
+                      : "bg-[#0C0C12] dark:bg-[#1A1A1E] text-[slate-900] dark:text-white group-hover:bg-brand-50 dark:group-hover:bg-brand-950/60 group-hover:text-brand-600 dark:group-hover:text-brand-400"
                   )}
                 >
                   <IndustryIcon name={ind.iconName} className="w-5 h-5" />
@@ -55,22 +55,22 @@ export function IndustryCardGrid({
               </div>
 
               {/* Title & Tagline */}
-              <h3 className="text-sm font-bold text-[#0B0B0F] dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
+              <h3 className="text-sm font-bold text-[slate-900] dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
                 {ind.name}
               </h3>
-              <p className="text-xs text-[#6B6B73] dark:text-[#A1A1AA] mt-1.5 leading-relaxed">
+              <p className="text-xs text-[slate-500] dark:text-[#A1A1AA] mt-1.5 leading-relaxed">
                 {ind.tagline}
               </p>
             </div>
 
             {/* Bottom Affordance */}
-            <div className="mt-4 pt-3 border-t border-[#E7E7E3]/60 dark:border-[#27272A] flex items-center justify-between text-[11px] font-semibold">
-              <span className="text-[#6B6B73] dark:text-[#71717A] text-[10px] font-mono uppercase tracking-wider">
+            <div className="mt-4 pt-3 border-t border-[slate-200]/60 dark:border-[white/[0.08]] flex items-center justify-between text-[11px] font-semibold">
+              <span className="text-[slate-500] dark:text-[#71717A] text-[10px] font-mono uppercase tracking-wider">
                 {ind.businessName}
               </span>
               <span className={cn(
                 "inline-flex items-center gap-1 transition-transform group-hover:translate-x-0.5",
-                isSelected ? "text-brand-600 dark:text-brand-400 font-bold" : "text-[#0B0B0F] dark:text-[#E4E4E7]"
+                isSelected ? "text-brand-600 dark:text-brand-400 font-bold" : "text-[slate-900] dark:text-[#E4E4E7]"
               )}>
                 <span>Explore demo</span>
                 <ArrowRight className="w-3 h-3" />

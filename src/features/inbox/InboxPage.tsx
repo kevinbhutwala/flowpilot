@@ -352,19 +352,19 @@ export function InboxPage() {
   );
 
   return (
-    <div className="h-[calc(100vh-6.75rem)] flex flex-col md:flex-row bg-white dark:bg-[#111114] rounded-2xl border border-[#E7E7E3] dark:border-[#27272A] shadow-xs overflow-hidden animate-in fade-in duration-150 transition-colors select-none">
+    <div className="h-[calc(100vh-6.75rem)] flex flex-col md:flex-row bg-white dark:bg-[#0F0F16] rounded-2xl border border-[slate-200] dark:border-[white/[0.08]] shadow-xs overflow-hidden animate-in fade-in duration-150 transition-colors select-none">
       {/* LEFT PANEL: Conversation List (320px) */}
       <div
         className={cn(
-          "w-full md:w-80 lg:w-[320px] border-r border-[#E7E7E3] dark:border-[#27272A] flex flex-col shrink-0 bg-[#F7F7F5] dark:bg-[#111114]",
+          "w-full md:w-80 lg:w-[320px] border-r border-[slate-200] dark:border-[white/[0.08]] flex flex-col shrink-0 bg-[#0C0C12] dark:bg-[#0F0F16]",
           mobileShowDetail ? "hidden md:flex" : "flex"
         )}
       >
         {/* Search & Channel Header */}
-        <div className="p-3 border-b border-[#E7E7E3] dark:border-[#27272A] space-y-2 bg-white dark:bg-[#111114]">
+        <div className="p-3 border-b border-[slate-200] dark:border-[white/[0.08]] space-y-2 bg-white dark:bg-[#0F0F16]">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-[#0B0B0F] dark:text-white">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-[slate-900] dark:text-white">
                 {terminology.customer} Inbox
               </h2>
               <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-brand-50 text-brand-600 dark:bg-brand-950 dark:text-brand-400">
@@ -377,7 +377,7 @@ export function InboxPage() {
               size="sm"
               onClick={() => setIsNewChatModalOpen(true)}
               leftIcon={<Plus className="w-3 h-3 text-brand-500" />}
-              className="h-6 px-2 text-[11px] border-[#E7E7E3] dark:border-[#27272A]"
+              className="h-6 px-2 text-[11px] border-[slate-200] dark:border-[white/[0.08]]"
             >
               New Chat
             </Button>
@@ -387,8 +387,8 @@ export function InboxPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={"Search " + terminology.customerPluralLower + "..."}
-            leftIcon={<Search className="w-3 h-3 text-[#6B6B73]" />}
-            className="h-7 text-xs bg-[#F7F7F5] dark:bg-[#1A1A1E] border-[#E7E7E3] dark:border-[#27272A]"
+            leftIcon={<Search className="w-3 h-3 text-[slate-500]" />}
+            className="h-7 text-xs bg-[#0C0C12] dark:bg-[#1A1A1E] border-[slate-200] dark:border-[white/[0.08]]"
           />
 
           {/* Channel Tabs */}
@@ -400,8 +400,8 @@ export function InboxPage() {
                 className={cn(
                   "px-2 py-0.5 rounded-md font-medium capitalize transition-all shrink-0",
                   filterChannel === ch
-                    ? "bg-[#0B0B0F] text-white dark:bg-white dark:text-[#0B0B0F] font-bold shadow-2xs"
-                    : "bg-[#F7F7F5] dark:bg-[#1A1A1E] text-[#6B6B73] dark:text-[#A1A1AA] hover:text-[#0B0B0F] dark:hover:text-white"
+                    ? "bg-[slate-900] text-white dark:bg-white dark:text-[slate-900] font-bold shadow-2xs"
+                    : "bg-[#0C0C12] dark:bg-[#1A1A1E] text-[slate-500] dark:text-[#A1A1AA] hover:text-[slate-900] dark:hover:text-white"
                 )}
               >
                 {ch}
@@ -411,9 +411,9 @@ export function InboxPage() {
         </div>
 
         {/* Conversation List Scrollable */}
-        <div className="flex-1 overflow-y-auto divide-y divide-[#E7E7E3]/60 dark:divide-[#27272A]">
+        <div className="flex-1 overflow-y-auto divide-y divide-[slate-200]/60 dark:divide-[white/[0.08]]">
           {filteredConversations.length === 0 ? (
-            <div className="p-6 text-center text-[#6B6B73] text-xs space-y-2">
+            <div className="p-6 text-center text-[slate-500] text-xs space-y-2">
               <p>No conversations found.</p>
               <Button
                 variant="outline"
@@ -449,7 +449,7 @@ export function InboxPage() {
                       <img
                         src={cust.avatar_url}
                         alt={cust.name}
-                        className="w-9 h-9 rounded-full object-cover ring-1 ring-[#E7E7E3] dark:ring-[#27272A]"
+                        className="w-9 h-9 rounded-full object-cover ring-1 ring-[slate-200] dark:ring-[white/[0.08]]"
                       />
                     ) : (
                       <div className="w-9 h-9 rounded-full bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-brand-400 font-bold text-xs flex items-center justify-center">
@@ -457,24 +457,24 @@ export function InboxPage() {
                       </div>
                     )}
                     {conv.unread_count > 0 && (
-                      <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white dark:border-[#111114]" />
+                      <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white dark:border-[#0F0F16]" />
                     )}
                   </div>
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-1">
-                      <span className="font-bold text-[#0B0B0F] dark:text-white truncate">{cust.name}</span>
-                      <span className="text-[10px] text-[#6B6B73] shrink-0">
+                      <span className="font-bold text-[slate-900] dark:text-white truncate">{cust.name}</span>
+                      <span className="text-[10px] text-[slate-500] shrink-0">
                         {formatRelativeTime(conv.last_message_at)}
                       </span>
                     </div>
 
-                    <p className="text-[#6B6B73] dark:text-[#A1A1AA] text-[11px] truncate mt-0.5">
+                    <p className="text-[slate-500] dark:text-[#A1A1AA] text-[11px] truncate mt-0.5">
                       {conv.summary || (terminology.customer + " inquiry...")}
                     </p>
 
                     <div className="mt-1.5 flex items-center justify-between">
-                      <span className="text-[10px] font-medium text-[#6B6B73] capitalize px-1.5 py-0.2 rounded bg-[#F7F7F5] dark:bg-[#111114] border border-[#E7E7E3] dark:border-[#27272A]">
+                      <span className="text-[10px] font-medium text-[slate-500] capitalize px-1.5 py-0.2 rounded bg-[#0C0C12] dark:bg-[#0F0F16] border border-[slate-200] dark:border-[white/[0.08]]">
                         {conv.channel}
                       </span>
 
@@ -500,16 +500,16 @@ export function InboxPage() {
       {activeConversation && activeCustomer ? (
         <div
           className={cn(
-            "flex-1 flex flex-col h-full overflow-hidden bg-[#F7F7F5]/30 dark:bg-[#09090B] border-r border-[#E7E7E3] dark:border-[#27272A]",
+            "flex-1 flex flex-col h-full overflow-hidden bg-[#0C0C12]/30 dark:bg-[#09090B] border-r border-[slate-200] dark:border-[white/[0.08]]",
             mobileShowDetail ? "flex" : "hidden md:flex"
           )}
         >
           {/* Top Chat Header */}
-          <div className="px-4 py-2.5 bg-white dark:bg-[#111114] border-b border-[#E7E7E3] dark:border-[#27272A] flex items-center justify-between shrink-0 gap-2">
+          <div className="px-4 py-2.5 bg-white dark:bg-[#0F0F16] border-b border-[slate-200] dark:border-[white/[0.08]] flex items-center justify-between shrink-0 gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
               <button
                 onClick={() => setMobileShowDetail(false)}
-                className="md:hidden p-1 text-[#6B6B73] hover:text-[#0B0B0F] dark:hover:text-white rounded-lg"
+                className="md:hidden p-1 text-[slate-500] hover:text-[slate-900] dark:hover:text-white rounded-lg"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -518,7 +518,7 @@ export function InboxPage() {
                 <img
                   src={activeCustomer.avatar_url}
                   alt={activeCustomer.name}
-                  className="w-8 h-8 rounded-full object-cover ring-1 ring-[#E7E7E3] dark:ring-[#27272A] shrink-0"
+                  className="w-8 h-8 rounded-full object-cover ring-1 ring-[slate-200] dark:ring-[white/[0.08]] shrink-0"
                 />
               ) : (
                 <div className="w-8 h-8 rounded-full bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-brand-400 font-bold text-xs flex items-center justify-center shrink-0">
@@ -528,7 +528,7 @@ export function InboxPage() {
 
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-xs font-bold text-[#0B0B0F] dark:text-white truncate">{activeCustomer.name}</h3>
+                  <h3 className="text-xs font-bold text-[slate-900] dark:text-white truncate">{activeCustomer.name}</h3>
                   {activeLead && (
                     <button
                       onClick={() => setSelectedLeadForScoreModal(activeLead)}
@@ -541,7 +541,7 @@ export function InboxPage() {
                     </button>
                   )}
                 </div>
-                <div className="flex items-center gap-1.5 text-[10px] text-[#6B6B73] mt-0.2 truncate">
+                <div className="flex items-center gap-1.5 text-[10px] text-[slate-500] mt-0.2 truncate">
                   <span>{activeCustomer.phone}</span>
                   <span>•</span>
                   <span className="font-semibold text-brand-600 dark:text-brand-400 truncate">
@@ -568,7 +568,7 @@ export function InboxPage() {
                 size="sm"
                 onClick={() => setIsFollowupModalOpen(true)}
                 leftIcon={<Clock className="w-3.5 h-3.5 text-indigo-500" />}
-                className="h-7 text-xs font-medium border-[#E7E7E3] dark:border-[#27272A] px-2.5 hidden sm:flex"
+                className="h-7 text-xs font-medium border-[slate-200] dark:border-[white/[0.08]] px-2.5 hidden sm:flex"
               >
                 Follow-up
               </Button>
@@ -578,7 +578,7 @@ export function InboxPage() {
                 size="sm"
                 onClick={() => handleSimulateCustomerReply()}
                 leftIcon={<MessageCircle className="w-3.5 h-3.5 text-emerald-500" />}
-                className="h-7 text-xs px-2 text-[#6B6B73] hover:text-[#0B0B0F] dark:hover:text-white"
+                className="h-7 text-xs px-2 text-[slate-500] hover:text-[slate-900] dark:hover:text-white"
                 title="Simulate incoming reply"
               >
                 <span className="hidden xl:inline">Simulate Reply</span>
@@ -598,7 +598,7 @@ export function InboxPage() {
                   className={cn("flex flex-col", isCustomer ? "items-start" : "items-end")}
                 >
                   <div className="flex items-center gap-1.5 mb-0.5 px-1">
-                    <span className="text-[10px] font-medium text-[#6B6B73]">
+                    <span className="text-[10px] font-medium text-[slate-500]">
                       {isCustomer ? activeCustomer.name : (industry.businessName + " Staff")}
                     </span>
                     {isAi && (
@@ -606,7 +606,7 @@ export function InboxPage() {
                         AI Draft
                       </span>
                     )}
-                    <span className="text-[9px] text-[#6B6B73]">
+                    <span className="text-[9px] text-[slate-500]">
                       {formatRelativeTime(msg.created_at)}
                     </span>
                   </div>
@@ -615,8 +615,8 @@ export function InboxPage() {
                     className={cn(
                       "max-w-xs sm:max-w-md md:max-w-lg rounded-2xl px-3.5 py-2 text-xs leading-relaxed shadow-2xs relative",
                       isCustomer
-                        ? "bg-white dark:bg-[#111114] text-[#0B0B0F] dark:text-white border border-[#E7E7E3] dark:border-[#27272A] rounded-tl-xs"
-                        : "bg-[#0B0B0F] dark:bg-white text-white dark:text-[#0B0B0F] rounded-tr-xs font-medium"
+                        ? "bg-white dark:bg-[#0F0F16] text-[slate-900] dark:text-white border border-[slate-200] dark:border-[white/[0.08]] rounded-tl-xs"
+                        : "bg-[slate-900] dark:bg-white text-white dark:text-[slate-900] rounded-tr-xs font-medium"
                     )}
                   >
                     {msg.content}
@@ -630,11 +630,11 @@ export function InboxPage() {
 
             {/* Live Typing Indicator */}
             {isCustomerTyping && (
-              <div className="flex items-center gap-1.5 text-[11px] text-[#6B6B73] italic bg-white dark:bg-[#111114] px-2.5 py-1 rounded-lg border border-[#E7E7E3] dark:border-[#27272A] w-fit">
+              <div className="flex items-center gap-1.5 text-[11px] text-[slate-500] italic bg-white dark:bg-[#0F0F16] px-2.5 py-1 rounded-lg border border-[slate-200] dark:border-[white/[0.08]] w-fit">
                 <span className="flex gap-0.5 items-center">
-                  <span className="w-1 h-1 bg-[#6B6B73] rounded-full animate-bounce" />
-                  <span className="w-1 h-1 bg-[#6B6B73] rounded-full animate-bounce [animation-delay:0.2s]" />
-                  <span className="w-1 h-1 bg-[#6B6B73] rounded-full animate-bounce [animation-delay:0.4s]" />
+                  <span className="w-1 h-1 bg-[slate-500] rounded-full animate-bounce" />
+                  <span className="w-1 h-1 bg-[slate-500] rounded-full animate-bounce [animation-delay:0.2s]" />
+                  <span className="w-1 h-1 bg-[slate-500] rounded-full animate-bounce [animation-delay:0.4s]" />
                 </span>
                 <span>{activeCustomer.name} is typing...</span>
               </div>
@@ -644,15 +644,15 @@ export function InboxPage() {
           </div>
 
           {/* Quick Prompts Bar (Subtle & Slim) */}
-          <div className="px-3 py-1.5 bg-[#F7F7F5] dark:bg-[#1A1A1E] border-t border-[#E7E7E3] dark:border-[#27272A] flex items-center gap-1.5 overflow-x-auto text-[11px] no-scrollbar shrink-0">
-            <span className="text-[10px] uppercase font-bold text-[#6B6B73] shrink-0">
+          <div className="px-3 py-1.5 bg-[#0C0C12] dark:bg-[#1A1A1E] border-t border-[slate-200] dark:border-[white/[0.08]] flex items-center gap-1.5 overflow-x-auto text-[11px] no-scrollbar shrink-0">
+            <span className="text-[10px] uppercase font-bold text-[slate-500] shrink-0">
               Quick Prompts:
             </span>
             {industry.quickPrompts.slice(0, 3).map((chip, idx) => (
               <button
                 key={idx}
                 onClick={() => handleSimulateCustomerReply(chip)}
-                className="px-2 py-0.5 rounded-md bg-white dark:bg-[#111114] border border-[#E7E7E3] dark:border-[#27272A] text-[#0B0B0F] dark:text-[#F4F4F5] hover:border-brand-500 shrink-0 transition-colors text-[10px]"
+                className="px-2 py-0.5 rounded-md bg-white dark:bg-[#0F0F16] border border-[slate-200] dark:border-[white/[0.08]] text-[slate-900] dark:text-[#F4F4F5] hover:border-brand-500 shrink-0 transition-colors text-[10px]"
               >
                 "{chip}"
               </button>
@@ -667,7 +667,7 @@ export function InboxPage() {
                   <div className="w-4 h-4 rounded bg-brand-500 text-white flex items-center justify-center shadow-xs">
                     <Sparkles className="w-2.5 h-2.5" />
                   </div>
-                  <span className="font-bold text-[11px] text-[#0B0B0F] dark:text-white">
+                  <span className="font-bold text-[11px] text-[slate-900] dark:text-white">
                     AI Suggested Reply
                   </span>
                   {aiIsSafe && (
@@ -681,21 +681,21 @@ export function InboxPage() {
                 <div className="flex items-center gap-1">
                   <button
                     onClick={handleRegenerateAi}
-                    className="p-1 text-[#6B6B73] hover:text-[#0B0B0F] dark:hover:text-white rounded"
+                    className="p-1 text-[slate-500] hover:text-[slate-900] dark:hover:text-white rounded"
                     title="Regenerate reply"
                   >
                     <RotateCcw className="w-3 h-3" />
                   </button>
                   <button
                     onClick={() => setIsEditingAiSuggestion(!isEditingAiSuggestion)}
-                    className="p-1 text-[#6B6B73] hover:text-[#0B0B0F] dark:hover:text-white rounded"
+                    className="p-1 text-[slate-500] hover:text-[slate-900] dark:hover:text-white rounded"
                     title="Edit suggestion"
                   >
                     <Edit3 className="w-3 h-3" />
                   </button>
                   <button
                     onClick={() => setIsAiBoxCollapsed(!isAiBoxCollapsed)}
-                    className="p-1 text-[#6B6B73] hover:text-[#0B0B0F] dark:hover:text-white rounded"
+                    className="p-1 text-[slate-500] hover:text-[slate-900] dark:hover:text-white rounded"
                     title={isAiBoxCollapsed ? "Expand" : "Collapse"}
                   >
                     {isAiBoxCollapsed ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronUp className="w-3.5 h-3.5" />}
@@ -709,22 +709,22 @@ export function InboxPage() {
                     <Textarea
                       value={aiSuggestionText}
                       onChange={(e) => setAiSuggestionText(e.target.value)}
-                      className="text-xs bg-white dark:bg-[#111114] border-brand-300 min-h-[55px] p-2"
+                      className="text-xs bg-white dark:bg-[#0F0F16] border-brand-300 min-h-[55px] p-2"
                     />
                   ) : (
-                    <p className="text-[11px] text-[#0B0B0F] dark:text-slate-200 leading-relaxed bg-white dark:bg-[#111114] p-2 rounded-lg border border-[#E7E7E3] dark:border-[#27272A]">
+                    <p className="text-[11px] text-[slate-900] dark:text-slate-200 leading-relaxed bg-white dark:bg-[#0F0F16] p-2 rounded-lg border border-[slate-200] dark:border-[white/[0.08]]">
                       {aiSuggestionText}
                     </p>
                   )}
 
                   <div className="flex items-center justify-between pt-0.5">
-                    <span className="text-[10px] text-[#6B6B73]">
+                    <span className="text-[10px] text-[slate-500]">
                       Tone: <strong>{aiPreferences.tone}</strong>
                     </span>
                     <div className="flex items-center gap-1.5">
                       <button
                         onClick={() => setManualInputText(aiSuggestionText)}
-                        className="px-2 py-0.5 text-[10px] font-bold rounded bg-white dark:bg-[#111114] border border-[#E7E7E3] dark:border-[#27272A] text-[#0B0B0F] dark:text-white hover:border-brand-400 flex items-center gap-1"
+                        className="px-2 py-0.5 text-[10px] font-bold rounded bg-white dark:bg-[#0F0F16] border border-[slate-200] dark:border-[white/[0.08]] text-[slate-900] dark:text-white hover:border-brand-400 flex items-center gap-1"
                       >
                         <Copy className="w-2.5 h-2.5" />
                         <span>Insert Draft</span>
@@ -746,18 +746,18 @@ export function InboxPage() {
           )}
 
           {/* Composer Input Bar */}
-          <form onSubmit={handleSendManualMessage} className="p-2.5 bg-white dark:bg-[#111114] border-t border-[#E7E7E3] dark:border-[#27272A] space-y-1.5 shrink-0">
+          <form onSubmit={handleSendManualMessage} className="p-2.5 bg-white dark:bg-[#0F0F16] border-t border-[slate-200] dark:border-[white/[0.08]] space-y-1.5 shrink-0">
             <div className="flex items-center justify-between text-[11px]">
               <div className="flex items-center gap-1">
-                <span className="text-[#6B6B73] mr-0.5 text-[10px]">Chat as:</span>
+                <span className="text-[slate-500] mr-0.5 text-[10px]">Chat as:</span>
                 <button
                   type="button"
                   onClick={() => setActiveSenderMode("staff")}
                   className={cn(
                     "px-2 py-0.5 rounded text-[10px] font-bold flex items-center gap-1 transition-all",
                     activeSenderMode === "staff"
-                      ? "bg-[#0B0B0F] text-white dark:bg-white dark:text-[#0B0B0F] shadow-2xs"
-                      : "bg-[#F7F7F5] dark:bg-[#1A1A1E] text-[#6B6B73] hover:text-[#0B0B0F] dark:hover:text-white"
+                      ? "bg-[slate-900] text-white dark:bg-white dark:text-[slate-900] shadow-2xs"
+                      : "bg-[#0C0C12] dark:bg-[#1A1A1E] text-[slate-500] hover:text-[slate-900] dark:hover:text-white"
                   )}
                 >
                   <Building2 className="w-2.5 h-2.5" />
@@ -770,7 +770,7 @@ export function InboxPage() {
                     "px-2 py-0.5 rounded text-[10px] font-bold flex items-center gap-1 transition-all",
                     activeSenderMode === "customer"
                       ? "bg-emerald-600 text-white shadow-2xs"
-                      : "bg-[#F7F7F5] dark:bg-[#1A1A1E] text-[#6B6B73] hover:text-[#0B0B0F] dark:hover:text-white"
+                      : "bg-[#0C0C12] dark:bg-[#1A1A1E] text-[slate-500] hover:text-[slate-900] dark:hover:text-white"
                   )}
                 >
                   <User className="w-2.5 h-2.5" />
@@ -797,7 +797,7 @@ export function InboxPage() {
                     ? ("Reply as " + industry.businessName + " Staff...")
                     : ("Type message as " + activeCustomer.name + "...")
                 }
-                className="h-8 text-xs flex-1 bg-[#F7F7F5] dark:bg-[#1A1A1E] border-[#E7E7E3] dark:border-[#27272A]"
+                className="h-8 text-xs flex-1 bg-[#0C0C12] dark:bg-[#1A1A1E] border-[slate-200] dark:border-[white/[0.08]]"
               />
               <Button
                 type="submit"
@@ -813,24 +813,24 @@ export function InboxPage() {
           </form>
         </div>
       ) : (
-        <div className="flex-1 flex items-center justify-center p-8 text-[#6B6B73] text-xs">
+        <div className="flex-1 flex items-center justify-center p-8 text-[slate-500] text-xs">
           Select a conversation from the left to start chatting.
         </div>
       )}
 
       {/* RIGHT PANEL: AI Insights & Lead Context (300px) */}
       {activeConversation && activeCustomer && (
-        <div className="hidden lg:flex w-72 xl:w-80 bg-white dark:bg-[#111114] p-4 flex-col justify-between overflow-y-auto space-y-4 shrink-0 text-xs select-none">
+        <div className="hidden lg:flex w-72 xl:w-80 bg-white dark:bg-[#0F0F16] p-4 flex-col justify-between overflow-y-auto space-y-4 shrink-0 text-xs select-none">
           <div className="space-y-4">
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-[#E7E7E3] dark:border-[#27272A] pb-2.5">
+            <div className="flex items-center justify-between border-b border-[slate-200] dark:border-[white/[0.08]] pb-2.5">
               <div className="flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-brand-500" />
-                <span className="text-[11px] font-mono uppercase tracking-wider font-bold text-[#0B0B0F] dark:text-white">
+                <span className="text-[11px] font-mono uppercase tracking-wider font-bold text-[slate-900] dark:text-white">
                   AI INSIGHTS & CRM
                 </span>
               </div>
-              <span className="text-[10px] font-mono text-[#6B6B73] uppercase truncate max-w-[110px]">
+              <span className="text-[10px] font-mono text-[slate-500] uppercase truncate max-w-[110px]">
                 {industry.name}
               </span>
             </div>
@@ -838,7 +838,7 @@ export function InboxPage() {
             {/* Pipeline Stage Selector */}
             {activeLead && (
               <div className="space-y-1">
-                <label className="text-[10px] font-mono uppercase tracking-wider text-[#6B6B73] block">
+                <label className="text-[10px] font-mono uppercase tracking-wider text-[slate-500] block">
                   Pipeline Stage:
                 </label>
                 <Select
@@ -858,9 +858,9 @@ export function InboxPage() {
             )}
 
             {/* Lead Score & Valuation Card */}
-            <div className="p-3 rounded-xl bg-[#F7F7F5] dark:bg-[#1A1A1E] border border-[#E7E7E3] dark:border-[#27272A] space-y-2">
+            <div className="p-3 rounded-xl bg-[#0C0C12] dark:bg-[#1A1A1E] border border-[slate-200] dark:border-[white/[0.08]] space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-semibold text-[#6B6B73] uppercase">
+                <span className="text-[10px] font-semibold text-[slate-500] uppercase">
                   Lead Score
                 </span>
                 <button
@@ -872,8 +872,8 @@ export function InboxPage() {
                 </button>
               </div>
 
-              <div className="flex items-center justify-between border-t border-[#E7E7E3]/80 dark:border-[#27272A] pt-1.5 text-xs">
-                <span className="text-[#6B6B73] text-[11px]">Est. {terminology.valueLabel}</span>
+              <div className="flex items-center justify-between border-t border-[slate-200]/80 dark:border-[white/[0.08]] pt-1.5 text-xs">
+                <span className="text-[slate-500] text-[11px]">Est. {terminology.valueLabel}</span>
                 <strong className="text-emerald-600 dark:text-emerald-400 font-bold">
                   {formatCurrencyINR(activeLead?.estimated_value || 12000)}
                 </strong>
@@ -882,16 +882,16 @@ export function InboxPage() {
 
             {/* Dynamic Industry Custom Fields Matrix */}
             <div className="space-y-2">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B6B73] block">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-[slate-500] block">
                 Extracted Context
               </span>
 
               <div className="space-y-1.5 text-xs">
-                <div className="p-2 rounded-lg bg-[#F7F7F5] dark:bg-[#1A1A1E] border border-[#E7E7E3] dark:border-[#27272A]">
-                  <span className="text-[9px] text-[#6B6B73] block uppercase font-mono">
+                <div className="p-2 rounded-lg bg-[#0C0C12] dark:bg-[#1A1A1E] border border-[slate-200] dark:border-[white/[0.08]]">
+                  <span className="text-[9px] text-[slate-500] block uppercase font-mono">
                     {terminology.serviceLabel}
                   </span>
-                  <strong className="text-[#0B0B0F] dark:text-white text-xs block truncate mt-0.5">
+                  <strong className="text-[slate-900] dark:text-white text-xs block truncate mt-0.5">
                     {activeLead?.treatment_type || activeConversation.intent || industry.services[0]?.name}
                   </strong>
                 </div>
@@ -899,12 +899,12 @@ export function InboxPage() {
                 {industry.customFields.map((field, idx) => (
                   <div
                     key={field.key}
-                    className="p-2 rounded-lg bg-[#F7F7F5] dark:bg-[#1A1A1E] border border-[#E7E7E3] dark:border-[#27272A]"
+                    className="p-2 rounded-lg bg-[#0C0C12] dark:bg-[#1A1A1E] border border-[slate-200] dark:border-[white/[0.08]]"
                   >
-                    <span className="text-[9px] text-[#6B6B73] block uppercase font-mono">
+                    <span className="text-[9px] text-[slate-500] block uppercase font-mono">
                       {field.label}
                     </span>
-                    <span className="font-semibold text-[#0B0B0F] dark:text-white text-[11px] block mt-0.5">
+                    <span className="font-semibold text-[slate-900] dark:text-white text-[11px] block mt-0.5">
                       {getContextualFieldValue(field.key, idx)}
                     </span>
                   </div>
@@ -928,15 +928,15 @@ export function InboxPage() {
                 size="sm"
                 onClick={() => setIsFollowupModalOpen(true)}
                 leftIcon={<Clock className="w-3.5 h-3.5 text-indigo-500" />}
-                className="w-full text-xs font-medium h-8 border-[#E7E7E3] dark:border-[#27272A]"
+                className="w-full text-xs font-medium h-8 border-[slate-200] dark:border-[white/[0.08]]"
               >
                 Schedule Follow-up
               </Button>
             </div>
           </div>
 
-          <div className="pt-2 border-t border-[#E7E7E3] dark:border-[#27272A] text-center">
-            <span className="text-[10px] text-[#6B6B73] block">
+          <div className="pt-2 border-t border-[slate-200] dark:border-[white/[0.08]] text-center">
+            <span className="text-[10px] text-[slate-500] block">
               Workspace: <strong>{industry.businessName}</strong>
             </span>
           </div>
@@ -952,7 +952,7 @@ export function InboxPage() {
       >
         <form onSubmit={handleConfirmBooking} className="space-y-3.5 text-xs">
           <div>
-            <label className="block font-bold text-[#0B0B0F] dark:text-white mb-1">
+            <label className="block font-bold text-[slate-900] dark:text-white mb-1">
               Select {terminology.serviceLabel} *
             </label>
             <Select
@@ -974,7 +974,7 @@ export function InboxPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-bold text-[#0B0B0F] dark:text-white mb-1">Date *</label>
+              <label className="block font-bold text-[slate-900] dark:text-white mb-1">Date *</label>
               <Input
                 type="date"
                 value={bookingDate}
@@ -984,7 +984,7 @@ export function InboxPage() {
               />
             </div>
             <div>
-              <label className="block font-bold text-[#0B0B0F] dark:text-white mb-1">Time Slot *</label>
+              <label className="block font-bold text-[slate-900] dark:text-white mb-1">Time Slot *</label>
               <Select value={bookingTime} onChange={(e) => setBookingTime(e.target.value)} className="h-9 text-xs">
                 <option value="10:00 AM">10:00 AM - 11:00 AM</option>
                 <option value="11:30 AM">11:30 AM - 12:30 PM</option>
@@ -996,7 +996,7 @@ export function InboxPage() {
           </div>
 
           <div>
-            <label className="block font-bold text-[#0B0B0F] dark:text-white mb-1">
+            <label className="block font-bold text-[slate-900] dark:text-white mb-1">
               Estimated Deal Value (INR)
             </label>
             <Input
@@ -1008,7 +1008,7 @@ export function InboxPage() {
           </div>
 
           <div>
-            <label className="block font-bold text-[#0B0B0F] dark:text-white mb-1">Notes</label>
+            <label className="block font-bold text-[slate-900] dark:text-white mb-1">Notes</label>
             <Input
               value={bookingNotes}
               onChange={(e) => setBookingNotes(e.target.value)}
@@ -1038,7 +1038,7 @@ export function InboxPage() {
         <form onSubmit={handleScheduleFollowup} className="space-y-3.5 text-xs">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-bold text-[#0B0B0F] dark:text-white mb-1">Follow-up Date *</label>
+              <label className="block font-bold text-[slate-900] dark:text-white mb-1">Follow-up Date *</label>
               <Input
                 type="date"
                 value={followupDate}
@@ -1048,7 +1048,7 @@ export function InboxPage() {
               />
             </div>
             <div>
-              <label className="block font-bold text-[#0B0B0F] dark:text-white mb-1">Urgency Priority</label>
+              <label className="block font-bold text-[slate-900] dark:text-white mb-1">Urgency Priority</label>
               <Select value={followupUrgency} onChange={(e) => setFollowupUrgency(e.target.value as any)} className="h-9 text-xs">
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
@@ -1059,7 +1059,7 @@ export function InboxPage() {
           </div>
 
           <div>
-            <label className="block font-bold text-[#0B0B0F] dark:text-white mb-1">
+            <label className="block font-bold text-[slate-900] dark:text-white mb-1">
               Custom Re-engagement Message Template
             </label>
             <Textarea
@@ -1090,15 +1090,15 @@ export function InboxPage() {
       >
         <div className="space-y-2.5 text-xs">
           <div className="space-y-1.5">
-            <span className="font-bold text-[#0B0B0F] dark:text-white block">Service Packages & Rates</span>
+            <span className="font-bold text-[slate-900] dark:text-white block">Service Packages & Rates</span>
             <div className="grid grid-cols-1 gap-2">
               {industry.services.map((srv) => (
                 <button
                   key={srv.id}
                   onClick={() => insertSnippet(`Our ${srv.name} is priced at ${formatCurrencyINR(srv.avgValue)} with full inclusions.`)}
-                  className="p-2.5 rounded-xl bg-[#F7F7F5] dark:bg-[#1A1A1E] border border-[#E7E7E3] dark:border-[#27272A] hover:border-brand-500 text-left transition-all flex items-center justify-between"
+                  className="p-2.5 rounded-xl bg-[#0C0C12] dark:bg-[#1A1A1E] border border-[slate-200] dark:border-[white/[0.08]] hover:border-brand-500 text-left transition-all flex items-center justify-between"
                 >
-                  <span className="font-medium text-[#0B0B0F] dark:text-white">{srv.name}</span>
+                  <span className="font-medium text-[slate-900] dark:text-white">{srv.name}</span>
                   <strong className="text-emerald-600">{formatCurrencyINR(srv.avgValue)}</strong>
                 </button>
               ))}
@@ -1106,13 +1106,13 @@ export function InboxPage() {
           </div>
 
           <div className="space-y-1.5 pt-2">
-            <span className="font-bold text-[#0B0B0F] dark:text-white block">Operating Hours & Location</span>
+            <span className="font-bold text-[slate-900] dark:text-white block">Operating Hours & Location</span>
             <button
               onClick={() => insertSnippet(`Our location is ${industry.seedDataset.organization.address || "Main City Center"}. Operating hours are 10:00 AM to 8:00 PM Monday through Saturday.`)}
-              className="w-full p-2.5 rounded-xl bg-[#F7F7F5] dark:bg-[#1A1A1E] border border-[#E7E7E3] dark:border-[#27272A] hover:border-brand-500 text-left transition-all"
+              className="w-full p-2.5 rounded-xl bg-[#0C0C12] dark:bg-[#1A1A1E] border border-[slate-200] dark:border-[white/[0.08]] hover:border-brand-500 text-left transition-all"
             >
-              <span className="font-medium text-[#0B0B0F] dark:text-white block">Address & Hours</span>
-              <span className="text-[11px] text-[#6B6B73]">Insert location address and hours</span>
+              <span className="font-medium text-[slate-900] dark:text-white block">Address & Hours</span>
+              <span className="text-[11px] text-[slate-500]">Insert location address and hours</span>
             </button>
           </div>
         </div>
@@ -1130,20 +1130,20 @@ export function InboxPage() {
             value={newChatSearch}
             onChange={(e) => setNewChatSearch(e.target.value)}
             placeholder={"Search by " + terminology.customerSingularLower + " name, phone number, or email..."}
-            leftIcon={<Search className="w-4 h-4 text-[#6B6B73]" />}
-            className="h-9 text-xs bg-[#F7F7F5] dark:bg-[#1A1A1E] border-[#E7E7E3] dark:border-[#27272A]"
+            leftIcon={<Search className="w-4 h-4 text-[slate-500]" />}
+            className="h-9 text-xs bg-[#0C0C12] dark:bg-[#1A1A1E] border-[slate-200] dark:border-[white/[0.08]]"
             autoFocus
           />
 
-          <div className="max-h-72 overflow-y-auto divide-y divide-[#E7E7E3] dark:divide-[#27272A] border border-[#E7E7E3] dark:border-[#27272A] rounded-2xl">
+          <div className="max-h-72 overflow-y-auto divide-y divide-[slate-200] dark:divide-[white/[0.08]] border border-[slate-200] dark:border-[white/[0.08]] rounded-2xl">
             {filteredCustomersForNewChat.length === 0 ? (
-              <p className="p-4 text-center text-[#6B6B73]">No {terminology.customerPluralLower} found matching "{newChatSearch}"</p>
+              <p className="p-4 text-center text-[slate-500]">No {terminology.customerPluralLower} found matching "{newChatSearch}"</p>
             ) : (
               filteredCustomersForNewChat.map((cust) => (
                 <div
                   key={cust.id}
                   onClick={() => handleStartChatWithCustomer(cust)}
-                  className="p-3 flex items-center justify-between hover:bg-[#F7F7F5] dark:hover:bg-[#1A1A1E] cursor-pointer transition-colors"
+                  className="p-3 flex items-center justify-between hover:bg-[#0C0C12] dark:hover:bg-[#1A1A1E] cursor-pointer transition-colors"
                 >
                   <div className="flex items-center gap-2.5">
                     {cust.avatar_url ? (
@@ -1154,12 +1154,12 @@ export function InboxPage() {
                       </div>
                     )}
                     <div>
-                      <p className="font-bold text-[#0B0B0F] dark:text-white">{cust.name}</p>
-                      <p className="text-[11px] text-[#6B6B73]">{cust.phone}</p>
+                      <p className="font-bold text-[slate-900] dark:text-white">{cust.name}</p>
+                      <p className="text-[11px] text-[slate-500]">{cust.phone}</p>
                     </div>
                   </div>
 
-                  <Button variant="outline" size="sm" className="h-7 text-xs border-[#E7E7E3] dark:border-[#27272A]">
+                  <Button variant="outline" size="sm" className="h-7 text-xs border-[slate-200] dark:border-[white/[0.08]]">
                     Start Chat →
                   </Button>
                 </div>

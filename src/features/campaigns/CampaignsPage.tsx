@@ -89,15 +89,15 @@ export function CampaignsPage() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto animate-in fade-in duration-200 text-xs">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E7E7E3] dark:border-[#27272A] pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[slate-200] dark:border-[white/[0.08]] pb-5">
         <div>
-          <span className="text-xs font-mono uppercase tracking-widest text-[#6B6B73] dark:text-[#A1A1AA]">
+          <span className="text-xs font-mono uppercase tracking-widest text-[slate-500] dark:text-[#A1A1AA]">
             OUTBOUND RECOVERY • {industry.name.toUpperCase()}
           </span>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B0B0F] dark:text-white tracking-tight mt-1">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[slate-900] dark:text-white tracking-tight mt-1">
             Promotions & Recall Campaigns
           </h1>
-          <p className="text-xs sm:text-sm text-[#6B6B73] dark:text-[#A1A1AA] mt-0.5">
+          <p className="text-xs sm:text-sm text-[slate-500] dark:text-[#A1A1AA] mt-0.5">
             Automated WhatsApp broadcast sequences to re-activate past {terminology.customerPluralLower} and convert seasonal opportunities.
           </p>
         </div>
@@ -121,20 +121,20 @@ export function CampaignsPage() {
                   "p-4 rounded-2xl border transition-all cursor-pointer space-y-2 select-none",
                   isSelected
                     ? "bg-white dark:bg-[#1A1A1E] border-brand-500 ring-2 ring-brand-500/20 shadow-xs"
-                    : "bg-white dark:bg-[#111114] border-[#E7E7E3] dark:border-[#27272A] hover:border-brand-400"
+                    : "bg-white dark:bg-[#0F0F16] border-[slate-200] dark:border-[white/[0.08]] hover:border-brand-400"
                 )}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-xs text-[#0B0B0F] dark:text-white">
+                  <span className="font-bold text-xs text-[slate-900] dark:text-white">
                     {camp.name}
                   </span>
                   <Badge variant="brand" size="sm">
                     {camp.audienceCount} {terminology.customers}
                   </Badge>
                 </div>
-                <p className="text-[11px] text-[#6B6B73] leading-relaxed">{camp.targetAudience}</p>
-                <div className="pt-2 border-t border-[#E7E7E3]/60 dark:border-[#27272A] flex items-center justify-between text-[11px]">
-                  <span className="text-[#6B6B73]">Potential:</span>
+                <p className="text-[11px] text-[slate-500] leading-relaxed">{camp.targetAudience}</p>
+                <div className="pt-2 border-t border-[slate-200]/60 dark:border-[white/[0.08]] flex items-center justify-between text-[11px]">
+                  <span className="text-[slate-500]">Potential:</span>
                   <strong className="text-emerald-600 dark:text-emerald-400">
                     {formatCurrencyINR(camp.potentialRevenue)}
                   </strong>
@@ -146,30 +146,30 @@ export function CampaignsPage() {
 
         {/* Selected Campaign Preview & Launch (7 cols) */}
         <div className="lg:col-span-7 space-y-4">
-          <div className="p-6 rounded-3xl bg-white dark:bg-[#111114] border border-[#E7E7E3] dark:border-[#27272A] shadow-xs space-y-5">
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#0F0F16] border border-[slate-200] dark:border-[white/[0.08]] shadow-xs space-y-5">
             <div>
               <div className="flex items-center justify-between">
-                <h3 className="text-base font-bold text-[#0B0B0F] dark:text-white">
+                <h3 className="text-base font-bold text-[slate-900] dark:text-white">
                   {selectedCampaign.name}
                 </h3>
                 <span className="text-xs font-bold text-brand-600 dark:text-brand-400">
                   Avg: {formatCurrencyINR(selectedCampaign.avgTreatmentValue)}
                 </span>
               </div>
-              <p className="text-xs text-[#6B6B73] mt-1">{selectedCampaign.targetAudience}</p>
+              <p className="text-xs text-[slate-500] mt-1">{selectedCampaign.targetAudience}</p>
             </div>
 
             {/* Template WhatsApp preview */}
-            <div className="p-4 rounded-2xl bg-[#F7F7F5] dark:bg-[#1A1A1E] border border-[#E7E7E3] dark:border-[#27272A] space-y-3">
-              <span className="text-[10px] font-mono text-[#6B6B73] uppercase block font-semibold">
+            <div className="p-4 rounded-2xl bg-[#0C0C12] dark:bg-[#1A1A1E] border border-[slate-200] dark:border-[white/[0.08]] space-y-3">
+              <span className="text-[10px] font-mono text-[slate-500] uppercase block font-semibold">
                 WhatsApp Message Preview
               </span>
-              <p className="text-xs text-[#0B0B0F] dark:text-slate-200 leading-relaxed font-normal">
+              <p className="text-xs text-[slate-900] dark:text-slate-200 leading-relaxed font-normal">
                 "{selectedCampaign.templateMessage}"
               </p>
               <div className="flex items-center gap-1.5 flex-wrap pt-1">
                 {selectedCampaign.quickReplyButtons.map((btn, idx) => (
-                  <span key={idx} className="px-2.5 py-1 rounded-full bg-white dark:bg-[#111114] border border-[#E7E7E3] dark:border-[#27272A] text-[10px] font-semibold text-brand-600 dark:text-brand-400 shadow-2xs">
+                  <span key={idx} className="px-2.5 py-1 rounded-full bg-white dark:bg-[#0F0F16] border border-[slate-200] dark:border-[white/[0.08]] text-[10px] font-semibold text-brand-600 dark:text-brand-400 shadow-2xs">
                     [{btn}]
                   </span>
                 ))}
@@ -178,12 +178,12 @@ export function CampaignsPage() {
 
             {/* Expected Metrics */}
             <div className="grid grid-cols-2 gap-3 pt-2">
-              <div className="p-3 rounded-xl bg-[#F7F7F5] dark:bg-[#1A1A1E] border border-[#E7E7E3] dark:border-[#27272A]">
-                <span className="text-[10px] text-[#6B6B73] uppercase block">Expected Conversion</span>
+              <div className="p-3 rounded-xl bg-[#0C0C12] dark:bg-[#1A1A1E] border border-[slate-200] dark:border-[white/[0.08]]">
+                <span className="text-[10px] text-[slate-500] uppercase block">Expected Conversion</span>
                 <span className="font-bold text-indigo-600 text-xs mt-0.5 block">{selectedCampaign.expectedConversionRate}</span>
               </div>
-              <div className="p-3 rounded-xl bg-[#F7F7F5] dark:bg-[#1A1A1E] border border-[#E7E7E3] dark:border-[#27272A]">
-                <span className="text-[10px] text-[#6B6B73] uppercase block">Recoverable Valuation</span>
+              <div className="p-3 rounded-xl bg-[#0C0C12] dark:bg-[#1A1A1E] border border-[slate-200] dark:border-[white/[0.08]]">
+                <span className="text-[10px] text-[slate-500] uppercase block">Recoverable Valuation</span>
                 <span className="font-bold text-emerald-600 text-xs mt-0.5 block">{formatCurrencyINR(selectedCampaign.potentialRevenue)}</span>
               </div>
             </div>

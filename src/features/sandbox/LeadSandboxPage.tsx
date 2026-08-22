@@ -97,14 +97,14 @@ export function LeadSandboxPage() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto animate-in fade-in duration-200 text-xs">
       {/* Header */}
-      <div className="border-b border-[#E7E7E3] dark:border-[#27272A] pb-5">
-        <span className="text-xs font-mono uppercase tracking-widest text-[#6B6B73] dark:text-[#A1A1AA]">
+      <div className="border-b border-[slate-200] dark:border-[white/[0.08]] pb-5">
+        <span className="text-xs font-mono uppercase tracking-widest text-[slate-500] dark:text-[#A1A1AA]">
           AI TESTING BENCH • {industry.name.toUpperCase()}
         </span>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B0B0F] dark:text-white tracking-tight mt-1">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-[slate-900] dark:text-white tracking-tight mt-1">
           Lead Scoring & Copilot Sandbox
         </h1>
-        <p className="text-xs sm:text-sm text-[#6B6B73] dark:text-[#A1A1AA] mt-0.5">
+        <p className="text-xs sm:text-sm text-[slate-500] dark:text-[#A1A1AA] mt-0.5">
           Simulate arbitrary incoming customer messages to inspect real-time intent extraction, multi-factor scoring, and safety filters.
         </p>
       </div>
@@ -112,33 +112,33 @@ export function LeadSandboxPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Input (6 cols) */}
         <div className="lg:col-span-6 space-y-4">
-          <div className="p-6 rounded-3xl bg-white dark:bg-[#111114] border border-[#E7E7E3] dark:border-[#27272A] shadow-xs space-y-4">
-            <span className="text-xs font-bold text-[#0B0B0F] dark:text-white block">
+          <div className="p-6 rounded-3xl bg-white dark:bg-[#0F0F16] border border-[slate-200] dark:border-[white/[0.08]] shadow-xs space-y-4">
+            <span className="text-xs font-bold text-[slate-900] dark:text-white block">
               Simulate Inbound Message
             </span>
 
             {/* Presets */}
             <div className="space-y-2">
-              <span className="text-[10px] text-[#6B6B73] uppercase font-semibold block">Presets:</span>
+              <span className="text-[10px] text-[slate-500] uppercase font-semibold block">Presets:</span>
               <div className="grid grid-cols-2 gap-2">
                 {presetExamples.map((ex, idx) => (
                   <button
                     key={idx}
                     onClick={() => setTestMessageText(ex.text)}
-                    className="p-2.5 rounded-xl bg-[#F7F7F5] dark:bg-[#1A1A1E] border border-[#E7E7E3] dark:border-[#27272A] hover:border-brand-500 text-left transition-all"
+                    className="p-2.5 rounded-xl bg-[#0C0C12] dark:bg-[#1A1A1E] border border-[slate-200] dark:border-[white/[0.08]] hover:border-brand-500 text-left transition-all"
                   >
-                    <span className="font-bold text-[11px] text-[#0B0B0F] dark:text-white block truncate">{ex.title}</span>
+                    <span className="font-bold text-[11px] text-[slate-900] dark:text-white block truncate">{ex.title}</span>
                   </button>
                 ))}
               </div>
             </div>
 
             <div className="space-y-1 pt-2">
-              <label className="text-[11px] font-bold text-[#0B0B0F] dark:text-white">Message Payload:</label>
+              <label className="text-[11px] font-bold text-[slate-900] dark:text-white">Message Payload:</label>
               <Textarea
                 value={testMessageText}
                 onChange={(e) => setTestMessageText(e.target.value)}
-                className="h-28 text-xs bg-[#F7F7F5] dark:bg-[#1A1A1E] border-[#E7E7E3] dark:border-[#27272A]"
+                className="h-28 text-xs bg-[#0C0C12] dark:bg-[#1A1A1E] border-[slate-200] dark:border-[white/[0.08]]"
               />
             </div>
 
@@ -158,11 +158,11 @@ export function LeadSandboxPage() {
         {/* Right Output (6 cols) */}
         <div className="lg:col-span-6 space-y-4">
           {pipelineResult ? (
-            <div className="p-6 rounded-3xl bg-white dark:bg-[#111114] border border-[#E7E7E3] dark:border-[#27272A] shadow-xs space-y-4 animate-in fade-in duration-200">
-              <div className="flex items-center justify-between border-b border-[#E7E7E3] dark:border-[#27272A] pb-3">
+            <div className="p-6 rounded-3xl bg-white dark:bg-[#0F0F16] border border-[slate-200] dark:border-[white/[0.08]] shadow-xs space-y-4 animate-in fade-in duration-200">
+              <div className="flex items-center justify-between border-b border-[slate-200] dark:border-[white/[0.08]] pb-3">
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-brand-500" />
-                  <span className="font-bold text-sm text-[#0B0B0F] dark:text-white">Evaluation Output</span>
+                  <span className="font-bold text-sm text-[slate-900] dark:text-white">Evaluation Output</span>
                 </div>
                 <Badge variant="brand" size="sm">
                   Score: {pipelineResult.scoreData.score}/100
@@ -170,25 +170,25 @@ export function LeadSandboxPage() {
               </div>
 
               <div className="space-y-3">
-                <div className="p-3 rounded-2xl bg-[#F7F7F5] dark:bg-[#1A1A1E] border border-[#E7E7E3] dark:border-[#27272A]">
-                  <span className="text-[10px] text-[#6B6B73] block uppercase">Detected Intent</span>
+                <div className="p-3 rounded-2xl bg-[#0C0C12] dark:bg-[#1A1A1E] border border-[slate-200] dark:border-[white/[0.08]]">
+                  <span className="text-[10px] text-[slate-500] block uppercase">Detected Intent</span>
                   <span className="font-bold text-brand-600 dark:text-brand-400 text-xs mt-0.5 block">
                     {pipelineResult.scoreData.intent}
                   </span>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-[#F7F7F5] dark:bg-[#1A1A1E] border border-[#E7E7E3] dark:border-[#27272A] space-y-1">
-                  <span className="text-[10px] text-[#6B6B73] block uppercase font-semibold">AI Generated Contextual Reply</span>
-                  <p className="text-xs text-[#0B0B0F] dark:text-slate-200 leading-relaxed">
+                <div className="p-3.5 rounded-2xl bg-[#0C0C12] dark:bg-[#1A1A1E] border border-[slate-200] dark:border-[white/[0.08]] space-y-1">
+                  <span className="text-[10px] text-[slate-500] block uppercase font-semibold">AI Generated Contextual Reply</span>
+                  <p className="text-xs text-[slate-900] dark:text-slate-200 leading-relaxed">
                     "{pipelineResult.replyData.suggestedReply}"
                   </p>
                 </div>
               </div>
             </div>
           ) : (
-            <div className="p-12 text-center rounded-3xl bg-white dark:bg-[#111114] border border-[#E7E7E3] dark:border-[#27272A] text-[#6B6B73] space-y-2">
+            <div className="p-12 text-center rounded-3xl bg-white dark:bg-[#0F0F16] border border-[slate-200] dark:border-[white/[0.08]] text-[slate-500] space-y-2">
               <Sparkles className="w-6 h-6 mx-auto text-brand-500" />
-              <p className="font-bold text-xs text-[#0B0B0F] dark:text-white">Ready for Testing</p>
+              <p className="font-bold text-xs text-[slate-900] dark:text-white">Ready for Testing</p>
               <p className="text-[11px]">Click "Execute Intelligence Pipeline" to test AI understanding and lead scoring.</p>
             </div>
           )}

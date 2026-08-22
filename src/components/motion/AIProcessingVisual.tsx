@@ -46,11 +46,11 @@ export function AIProcessingVisual({
   return (
     <div
       className={cn(
-        'p-5 rounded-2xl bg-[#0B0B0F] dark:bg-[#111114] text-white border border-[#27272A] shadow-xl text-xs space-y-3',
+        'p-5 rounded-2xl bg-[slate-900] dark:bg-[#0F0F16] text-white border border-[white/[0.08]] shadow-xl text-xs space-y-3',
         className
       )}
     >
-      <div className="flex items-center justify-between border-b border-[#27272A] pb-2.5">
+      <div className="flex items-center justify-between border-b border-[white/[0.08]] pb-2.5">
         <div className="flex items-center gap-2">
           <div className="w-2 h-2 rounded-full bg-brand-500 animate-pulse" />
           <span className="font-mono text-[10px] uppercase tracking-wider text-[#A1A1AA]">
@@ -79,7 +79,7 @@ export function AIProcessingVisual({
                   ? 'text-emerald-400'
                   : isCurrent
                   ? 'text-white font-medium'
-                  : 'text-[#6B6B73]'
+                  : 'text-[slate-500]'
               )}
             >
               <div
@@ -89,7 +89,7 @@ export function AIProcessingVisual({
                     ? 'bg-emerald-500/20 border-emerald-500/60 text-emerald-400'
                     : isCurrent
                     ? 'border-brand-500 text-brand-400 animate-spin'
-                    : 'border-[#27272A] text-transparent'
+                    : 'border-[white/[0.08]] text-transparent'
                 )}
               >
                 {isCompleted ? <Check className="w-2.5 h-2.5" /> : '•'}

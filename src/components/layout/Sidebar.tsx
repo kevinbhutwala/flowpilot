@@ -14,17 +14,14 @@ import {
   Megaphone,
   LifeBuoy,
   LogOut,
-  Command,
-  Sun,
-  Moon,
   TrendingUp,
-  DollarSign,
 } from "lucide-react";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useDataStore } from "@/stores/useDataStore";
 import { useThemeStore } from "@/stores/useThemeStore";
 import { useCommandPalette } from "@/components/common/CommandPalette";
 import { IndustryIcon } from "@/components/common/IndustryIcon";
+import { ThemeToggle } from "@/components/common/ThemeToggle";
 import { cn } from "@/lib/utils";
 
 interface SidebarProps {
@@ -46,13 +43,13 @@ export function Sidebar({ onCloseMobile, onOpenAskAi }: SidebarProps) {
 
   const workspaceItems = [
     { label: "Overview", to: "/app/dashboard", icon: LayoutDashboard },
-    { label: "Inbox", to: "/app/inbox", icon: Inbox, badge: unreadConversations > 0 ? unreadConversations : undefined },
-    { label: "Leads", to: "/app/leads", icon: Flame, badge: hotLeadsCount > 0 ? hotLeadsCount : undefined },
+    { label: "Inbox", to: "/app/inbox", icon: Inbox, badge: unreadConversations > 0 ? unreadConversations : undefined, badgeColor: "bg-brand-500/10 text-brand-400 border-brand-500/30" },
+    { label: "Leads", to: "/app/leads", icon: Flame, badge: hotLeadsCount > 0 ? hotLeadsCount : undefined, badgeColor: "bg-rose-500/10 text-rose-400 border-rose-500/30" },
     { label: terminology.customers, to: "/app/customers", icon: Users },
   ];
 
   const convertItems = [
-    { label: "Follow-ups", to: "/app/followups", icon: Clock, badge: pendingFollowups > 0 ? pendingFollowups : undefined },
+    { label: "Follow-ups", to: "/app/followups", icon: Clock, badge: pendingFollowups > 0 ? pendingFollowups : undefined, badgeColor: "bg-amber-500/10 text-amber-400 border-amber-500/30" },
     { label: terminology.appointments, to: "/app/appointments", icon: Calendar },
     { label: "Revenue Recovery", to: "/app/revenue", icon: TrendingUp },
   ];
@@ -74,46 +71,45 @@ export function Sidebar({ onCloseMobile, onOpenAskAi }: SidebarProps) {
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     cn(
-      "flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all group select-none",
+      "flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 group select-none border",
       isActive
-        ? "bg-[#0B0B0F] text-white dark:bg-white dark:text-[#0B0B0F] font-bold shadow-2xs"
-        : "text-[#6B6B73] dark:text-[#A1A1AA] hover:text-[#0B0B0F] dark:hover:text-white hover:bg-[#F7F7F5] dark:hover:bg-[#1A1A1E]"
+        ? "bg-slate-900 text-white dark:bg-brand-600 dark:text-white font-bold shadow-glow border-slate-800 dark:border-brand-500/40"
+        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.06] border-transparent"
     );
 
   return (
-    <aside className="w-56 h-full bg-[#FFFFFF] dark:bg-[#111114] text-[#0B0B0F] dark:text-[#F4F4F5] flex flex-col justify-between border-r border-[#E7E7E3] dark:border-[#27272A] select-none transition-colors">
-      <div className="overflow-y-auto flex-1">
+    <aside className="w-60 h-full bg-white dark:bg-[#0C0C12] text-slate-900 dark:text-slate-100 flex flex-col justify-between border-r border-slate-200 dark:border-white/[0.08] select-none transition-colors shrink-0">
+      <div className="overflow-y-auto flex-1 custom-scrollbar">
         {/* Brand Logo Header */}
-        <div className="p-4 border-b border-[#E7E7E3] dark:border-[#27272A] flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2 group">
-            <div className="w-7 h-7 rounded-lg bg-[#0B0B0F] dark:bg-white text-white dark:text-[#0B0B0F] flex items-center justify-center font-bold shadow-xs group-hover:scale-105 transition-transform">
-              <Sparkles className="w-3.5 h-3.5" />
+        <div className="p-4 border-b border-slate-200 dark:border-white/[0.08] flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-2.5 group">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-600 text-white flex items-center justify-center font-bold shadow-glow group-hover:scale-105 transition-transform">
+              <Sparkles className="w-4 h-4" />
             </div>
-            <span className="text-sm font-bold tracking-tight text-[#0B0B0F] dark:text-white">
-              FLOWPILOT
-            </span>
+            <div className="flex flex-col">
+              <span className="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">
+                FlowPilot
+              </span>
+              <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-brand-600 dark:text-brand-400 mt-0.5">
+                AI OPERATIONS
+              </span>
+            </div>
           </Link>
 
-          <button
-            onClick={toggleTheme}
-            className="p-1 text-[#6B6B73] hover:text-[#0B0B0F] dark:hover:text-white rounded-md transition-colors"
-            title="Toggle theme"
-          >
-            {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-          </button>
+          <ThemeToggle variant="icon" />
         </div>
 
         {/* Ask FlowPilot Intelligence Trigger Button */}
         <div className="p-3">
           <button
             onClick={onOpenAskAi}
-            className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800 hover:scale-[1.02] active:scale-[0.98] transition-all text-xs font-bold shadow-2xs group"
+            className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-gradient-to-r from-brand-500/10 via-indigo-500/10 to-brand-500/5 text-brand-600 dark:text-brand-300 border border-brand-500/20 hover:border-brand-500/40 hover:scale-[1.01] active:scale-[0.99] transition-all text-xs font-bold shadow-2xs group"
           >
             <div className="flex items-center gap-2">
               <Sparkles className="w-3.5 h-3.5 text-brand-500 animate-pulse" />
-              <span>Ask Intelligence</span>
+              <span>Ask Copilot</span>
             </div>
-            <span className="text-[10px] font-mono opacity-60">⌘J</span>
+            <span className="text-[10px] font-mono bg-white dark:bg-black/40 px-1.5 py-0.5 rounded border border-brand-500/20">⌘J</span>
           </button>
         </div>
 
@@ -121,7 +117,7 @@ export function Sidebar({ onCloseMobile, onOpenAskAi }: SidebarProps) {
         <div className="px-3 py-1 space-y-4">
           {/* WORKSPACE */}
           <div className="space-y-0.5">
-            <span className="px-3 text-[10px] font-mono uppercase tracking-wider text-[#6B6B73] font-bold block mb-1">
+            <span className="px-3 text-[10px] font-mono uppercase tracking-wider text-slate-400 dark:text-slate-500 font-bold block mb-1">
               WORKSPACE
             </span>
             {workspaceItems.map((item) => {
@@ -131,13 +127,13 @@ export function Sidebar({ onCloseMobile, onOpenAskAi }: SidebarProps) {
                   {({ isActive }) => (
                     <>
                       <div className="flex items-center gap-2.5">
-                        <Icon className={cn("w-4 h-4", isActive ? "" : "text-[#6B6B73] group-hover:text-[#0B0B0F] dark:group-hover:text-white")} />
+                        <Icon className={cn("w-4 h-4", isActive ? "text-white" : "text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white")} />
                         <span>{item.label}</span>
                       </div>
                       {item.badge !== undefined && (
                         <span className={cn(
-                          "px-1.5 py-0.2 rounded-full text-[10px] font-bold",
-                          isActive ? "bg-white/20 text-white dark:bg-black/20 dark:text-black" : "bg-red-50 text-red-600 dark:bg-red-950 dark:text-red-400"
+                          "px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold border",
+                          isActive ? "bg-white/20 text-white border-white/30" : item.badgeColor
                         )}>
                           {item.badge}
                         </span>
@@ -151,8 +147,8 @@ export function Sidebar({ onCloseMobile, onOpenAskAi }: SidebarProps) {
 
           {/* CONVERT */}
           <div className="space-y-0.5">
-            <span className="px-3 text-[10px] font-mono uppercase tracking-wider text-[#6B6B73] font-bold block mb-1">
-              CONVERT
+            <span className="px-3 text-[10px] font-mono uppercase tracking-wider text-slate-400 dark:text-slate-500 font-bold block mb-1">
+              CONVERT & SCHEDULE
             </span>
             {convertItems.map((item) => {
               const Icon = item.icon;
@@ -161,13 +157,13 @@ export function Sidebar({ onCloseMobile, onOpenAskAi }: SidebarProps) {
                   {({ isActive }) => (
                     <>
                       <div className="flex items-center gap-2.5">
-                        <Icon className={cn("w-4 h-4", isActive ? "" : "text-[#6B6B73] group-hover:text-[#0B0B0F] dark:group-hover:text-white")} />
+                        <Icon className={cn("w-4 h-4", isActive ? "text-white" : "text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white")} />
                         <span>{item.label}</span>
                       </div>
                       {item.badge !== undefined && (
                         <span className={cn(
-                          "px-1.5 py-0.2 rounded-full text-[10px] font-bold",
-                          isActive ? "bg-white/20 text-white dark:bg-black/20 dark:text-black" : "bg-amber-50 text-amber-600 dark:bg-amber-950 dark:text-amber-400"
+                          "px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold border",
+                          isActive ? "bg-white/20 text-white border-white/30" : item.badgeColor
                         )}>
                           {item.badge}
                         </span>
@@ -181,8 +177,8 @@ export function Sidebar({ onCloseMobile, onOpenAskAi }: SidebarProps) {
 
           {/* INSIGHTS */}
           <div className="space-y-0.5">
-            <span className="px-3 text-[10px] font-mono uppercase tracking-wider text-[#6B6B73] font-bold block mb-1">
-              INSIGHTS
+            <span className="px-3 text-[10px] font-mono uppercase tracking-wider text-slate-400 dark:text-slate-500 font-bold block mb-1">
+              REPORTS & METRICS
             </span>
             {insightItems.map((item) => {
               const Icon = item.icon;
@@ -190,7 +186,7 @@ export function Sidebar({ onCloseMobile, onOpenAskAi }: SidebarProps) {
                 <NavLink key={item.to} to={item.to} onClick={onCloseMobile} className={navLinkClass}>
                   {({ isActive }) => (
                     <div className="flex items-center gap-2.5">
-                      <Icon className={cn("w-4 h-4", isActive ? "" : "text-[#6B6B73] group-hover:text-[#0B0B0F] dark:group-hover:text-white")} />
+                      <Icon className={cn("w-4 h-4", isActive ? "text-white" : "text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white")} />
                       <span>{item.label}</span>
                     </div>
                   )}
@@ -201,8 +197,8 @@ export function Sidebar({ onCloseMobile, onOpenAskAi }: SidebarProps) {
 
           {/* AUTOMATION */}
           <div className="space-y-0.5">
-            <span className="px-3 text-[10px] font-mono uppercase tracking-wider text-[#6B6B73] font-bold block mb-1">
-              AUTOMATION
+            <span className="px-3 text-[10px] font-mono uppercase tracking-wider text-slate-400 dark:text-slate-500 font-bold block mb-1">
+              AUTOMATION LAB
             </span>
             {automationItems.map((item) => {
               const Icon = item.icon;
@@ -210,7 +206,7 @@ export function Sidebar({ onCloseMobile, onOpenAskAi }: SidebarProps) {
                 <NavLink key={item.to} to={item.to} onClick={onCloseMobile} className={navLinkClass}>
                   {({ isActive }) => (
                     <div className="flex items-center gap-2.5">
-                      <Icon className={cn("w-4 h-4", isActive ? "" : "text-[#6B6B73] group-hover:text-[#0B0B0F] dark:group-hover:text-white")} />
+                      <Icon className={cn("w-4 h-4", isActive ? "text-white" : "text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white")} />
                       <span>{item.label}</span>
                     </div>
                   )}
@@ -222,11 +218,11 @@ export function Sidebar({ onCloseMobile, onOpenAskAi }: SidebarProps) {
       </div>
 
       {/* Bottom Profile & System */}
-      <div className="p-3 border-t border-[#E7E7E3] dark:border-[#27272A] space-y-2">
+      <div className="p-3 border-t border-slate-200 dark:border-white/[0.08] space-y-1.5">
         <NavLink to="/app/settings" onClick={onCloseMobile} className={navLinkClass}>
           {({ isActive }) => (
             <div className="flex items-center gap-2.5">
-              <Settings className={cn("w-4 h-4", isActive ? "" : "text-[#6B6B73]")} />
+              <Settings className={cn("w-4 h-4", isActive ? "text-white" : "text-slate-400")} />
               <span>Settings</span>
             </div>
           )}
@@ -235,23 +231,30 @@ export function Sidebar({ onCloseMobile, onOpenAskAi }: SidebarProps) {
         <NavLink to="/app/help" onClick={onCloseMobile} className={navLinkClass}>
           {({ isActive }) => (
             <div className="flex items-center gap-2.5">
-              <LifeBuoy className={cn("w-4 h-4", isActive ? "" : "text-[#6B6B73]")} />
-              <span>Help & Safety</span>
+              <LifeBuoy className={cn("w-4 h-4", isActive ? "text-white" : "text-slate-400")} />
+              <span>Help & Guardrails</span>
             </div>
           )}
         </NavLink>
 
-        <div className="pt-2 border-t border-[#E7E7E3]/60 dark:border-[#27272A] flex items-center justify-between px-2">
+        <div className="pt-2.5 border-t border-slate-200 dark:border-white/[0.08] flex items-center justify-between px-2">
           <div className="flex items-center gap-2 min-w-0">
-            <IndustryIcon iconName={industry.iconName} className="w-4 h-4 text-brand-500 shrink-0" />
-            <span className="text-[11px] font-bold text-[#0B0B0F] dark:text-white truncate">
-              {organization.name}
-            </span>
+            <div className="w-6 h-6 rounded-lg bg-brand-500/10 text-brand-500 flex items-center justify-center border border-brand-500/20 shrink-0">
+              <IndustryIcon iconName={industry.iconName} className="w-3.5 h-3.5" />
+            </div>
+            <div className="min-w-0">
+              <span className="text-[11px] font-bold text-slate-900 dark:text-white truncate block">
+                {organization.name}
+              </span>
+              <span className="text-[9px] text-slate-500 truncate block">
+                {industry.name}
+              </span>
+            </div>
           </div>
 
           <button
             onClick={handleLogout}
-            className="p-1 text-[#6B6B73] hover:text-red-600 transition-colors"
+            className="p-1.5 text-slate-400 hover:text-rose-500 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
             title="Sign out"
           >
             <LogOut className="w-3.5 h-3.5" />

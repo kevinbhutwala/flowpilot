@@ -130,15 +130,15 @@ export function FollowupsPage() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto py-2 animate-in fade-in duration-150 text-xs">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E7E7E3] dark:border-[#27272A] pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[slate-200] dark:border-[white/[0.08]] pb-5">
         <div>
-          <span className="text-xs font-mono uppercase tracking-widest text-[#6B6B73] dark:text-[#A1A1AA]">
+          <span className="text-xs font-mono uppercase tracking-widest text-[slate-500] dark:text-[#A1A1AA]">
             {"REVENUE RECOVERY • " + industry.name.toUpperCase()}
           </span>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B0B0F] dark:text-white tracking-tight mt-1">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[slate-900] dark:text-white tracking-tight mt-1">
             Smart Follow-Up Queue
           </h1>
-          <p className="text-xs sm:text-sm text-[#6B6B73] dark:text-[#A1A1AA] mt-0.5">
+          <p className="text-xs sm:text-sm text-[slate-500] dark:text-[#A1A1AA] mt-0.5">
             {"Pre-drafted, contextual messages ready for 1-click staff approval to re-engage silent " + terminology.customerPluralLower + "."}
           </p>
         </div>
@@ -180,33 +180,33 @@ export function FollowupsPage() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#111114] border border-[#E7E7E3] dark:border-[#27272A] shadow-xs space-y-1">
-          <span className="text-[11px] font-semibold text-[#6B6B73] uppercase">Pending Follow-ups</span>
+        <div className="p-4 rounded-2xl bg-white dark:bg-[#0F0F16] border border-[slate-200] dark:border-[white/[0.08]] shadow-xs space-y-1">
+          <span className="text-[11px] font-semibold text-[slate-500] uppercase">Pending Follow-ups</span>
           <div className="text-2xl font-extrabold text-amber-600 dark:text-amber-400">{pendingCount} In Queue</div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#111114] border border-[#E7E7E3] dark:border-[#27272A] shadow-xs space-y-1">
-          <span className="text-[11px] font-semibold text-[#6B6B73] uppercase">Rescued Revenue Total</span>
+        <div className="p-4 rounded-2xl bg-white dark:bg-[#0F0F16] border border-[slate-200] dark:border-[white/[0.08]] shadow-xs space-y-1">
+          <span className="text-[11px] font-semibold text-[slate-500] uppercase">Rescued Revenue Total</span>
           <div className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
             {formatCurrencyINR(recoveredRevenueTotal)}
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#111114] border border-[#E7E7E3] dark:border-[#27272A] shadow-xs space-y-1">
-          <span className="text-[11px] font-semibold text-[#6B6B73] uppercase">Guardrail Compliance</span>
+        <div className="p-4 rounded-2xl bg-white dark:bg-[#0F0F16] border border-[slate-200] dark:border-[white/[0.08]] shadow-xs space-y-1">
+          <span className="text-[11px] font-semibold text-[slate-500] uppercase">Guardrail Compliance</span>
           <div className="text-2xl font-extrabold text-brand-600 dark:text-brand-400">100% Verified</div>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-[#E7E7E3] dark:border-[#27272A] pb-3 text-xs">
+      <div className="flex items-center gap-2 border-b border-[slate-200] dark:border-[white/[0.08]] pb-3 text-xs">
         <button
           onClick={() => setTab("pending")}
           className={cn(
             "px-3.5 py-1.5 rounded-lg font-bold transition-all",
             tab === "pending"
-              ? "bg-[#0B0B0F] text-white dark:bg-white dark:text-[#0B0B0F] shadow-2xs"
-              : "text-[#6B6B73] hover:text-[#0B0B0F] dark:hover:text-white"
+              ? "bg-[slate-900] text-white dark:bg-white dark:text-[slate-900] shadow-2xs"
+              : "text-[slate-500] hover:text-[slate-900] dark:hover:text-white"
           )}
         >
           {"Pending Approval (" + pendingCount + ")"}
@@ -216,8 +216,8 @@ export function FollowupsPage() {
           className={cn(
             "px-3.5 py-1.5 rounded-lg font-bold transition-all",
             tab === "sent"
-              ? "bg-[#0B0B0F] text-white dark:bg-white dark:text-[#0B0B0F] shadow-2xs"
-              : "text-[#6B6B73] hover:text-[#0B0B0F] dark:hover:text-white"
+              ? "bg-[slate-900] text-white dark:bg-white dark:text-[slate-900] shadow-2xs"
+              : "text-[slate-500] hover:text-[slate-900] dark:hover:text-white"
           )}
         >
           {"Dispatched (" + followups.filter((f) => f.status === "sent" || f.status === "completed").length + ")"}
@@ -227,8 +227,8 @@ export function FollowupsPage() {
           className={cn(
             "px-3.5 py-1.5 rounded-lg font-bold transition-all",
             tab === "all"
-              ? "bg-[#0B0B0F] text-white dark:bg-white dark:text-[#0B0B0F] shadow-2xs"
-              : "text-[#6B6B73] hover:text-[#0B0B0F] dark:hover:text-white"
+              ? "bg-[slate-900] text-white dark:bg-white dark:text-[slate-900] shadow-2xs"
+              : "text-[slate-500] hover:text-[slate-900] dark:hover:text-white"
           )}
         >
           {"All (" + followups.length + ")"}
@@ -238,9 +238,9 @@ export function FollowupsPage() {
       {/* Follow-up Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {filteredFollowups.length === 0 ? (
-          <div className="col-span-full p-12 text-center text-[#6B6B73] space-y-2">
+          <div className="col-span-full p-12 text-center text-[slate-500] space-y-2">
             <Clock className="w-6 h-6 mx-auto text-brand-500" />
-            <p className="font-bold text-xs text-[#0B0B0F] dark:text-white">No follow-ups in this tab</p>
+            <p className="font-bold text-xs text-[slate-900] dark:text-white">No follow-ups in this tab</p>
             <p className="text-[11px]">All opportunities are up to date.</p>
           </div>
         ) : (
@@ -255,7 +255,7 @@ export function FollowupsPage() {
             return (
               <div
                 key={fup.id}
-                className="p-5 rounded-2xl bg-white dark:bg-[#111114] border border-[#E7E7E3] dark:border-[#27272A] shadow-xs space-y-3.5 flex flex-col justify-between"
+                className="p-5 rounded-2xl bg-white dark:bg-[#0F0F16] border border-[slate-200] dark:border-[white/[0.08]] shadow-xs space-y-3.5 flex flex-col justify-between"
               >
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between">
@@ -267,7 +267,7 @@ export function FollowupsPage() {
                           {cust.name.charAt(0)}
                         </div>
                       )}
-                      <span className="font-bold text-sm text-[#0B0B0F] dark:text-white">{cust.name}</span>
+                      <span className="font-bold text-sm text-[slate-900] dark:text-white">{cust.name}</span>
                     </div>
 
                     <Badge variant={isPending ? "warning" : "brand"} size="sm">
@@ -276,17 +276,17 @@ export function FollowupsPage() {
                   </div>
 
                   {/* Pre-drafted WhatsApp message preview */}
-                  <div className="p-3 bg-[#F7F7F5] dark:bg-[#1A1A1E] rounded-xl border border-[#E7E7E3] dark:border-[#27272A] text-xs leading-relaxed text-[#0B0B0F] dark:text-slate-200 font-normal">
+                  <div className="p-3 bg-[#0C0C12] dark:bg-[#1A1A1E] rounded-xl border border-[slate-200] dark:border-[white/[0.08]] text-xs leading-relaxed text-[slate-900] dark:text-slate-200 font-normal">
                     "{fup.suggested_message}"
                   </div>
 
-                  <div className="flex items-center justify-between text-[11px] text-[#6B6B73]">
+                  <div className="flex items-center justify-between text-[11px] text-[slate-500]">
                     <span>Scheduled: {formatRelativeTime(fup.scheduled_at)}</span>
                     <span className="font-mono">{cust.phone}</span>
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-[#E7E7E3]/60 dark:border-[#27272A] flex items-center justify-between">
+                <div className="pt-3 border-t border-[slate-200]/60 dark:border-[white/[0.08]] flex items-center justify-between">
                   <Button
                     variant="ghost"
                     size="sm"
@@ -324,7 +324,7 @@ export function FollowupsPage() {
       >
         <form onSubmit={handleCreateFollowup} className="space-y-3.5 text-xs">
           <div>
-            <label className="block font-bold text-[#0B0B0F] dark:text-white mb-1">
+            <label className="block font-bold text-[slate-900] dark:text-white mb-1">
               Select {terminology.customer} *
             </label>
             <Select
@@ -342,7 +342,7 @@ export function FollowupsPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-bold text-[#0B0B0F] dark:text-white mb-1">Follow-up Date *</label>
+              <label className="block font-bold text-[slate-900] dark:text-white mb-1">Follow-up Date *</label>
               <Input
                 type="date"
                 value={newDate}
@@ -352,7 +352,7 @@ export function FollowupsPage() {
               />
             </div>
             <div>
-              <label className="block font-bold text-[#0B0B0F] dark:text-white mb-1">Priority</label>
+              <label className="block font-bold text-[slate-900] dark:text-white mb-1">Priority</label>
               <Select value={newUrgency} onChange={(e) => setNewUrgency(e.target.value as any)} className="h-9 text-xs">
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
@@ -363,7 +363,7 @@ export function FollowupsPage() {
           </div>
 
           <div>
-            <label className="block font-bold text-[#0B0B0F] dark:text-white mb-1">Custom Message</label>
+            <label className="block font-bold text-[slate-900] dark:text-white mb-1">Custom Message</label>
             <Textarea
               value={customMsg}
               onChange={(e) => setCustomMsg(e.target.value)}
