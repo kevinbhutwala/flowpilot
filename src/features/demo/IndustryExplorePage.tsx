@@ -40,15 +40,15 @@ export function IndustryExplorePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0C0C12] dark:bg-[#09090B] text-[slate-900] dark:text-[#F4F4F5] font-sans selection:bg-[slate-900] selection:text-white dark:selection:bg-white dark:selection:text-[#09090B] transition-colors duration-200">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#09090B] text-slate-900 dark:text-slate-100 font-sans selection:bg-slate-900 selection:text-white dark:selection:bg-white dark:selection:text-[#09090B] transition-colors duration-200">
       {/* Header */}
-      <header className="sticky top-0 z-40 bg-[#0C0C12]/80 dark:bg-[#09090B]/80 backdrop-blur-md border-b border-[slate-200] dark:border-[white/[0.08]]">
+      <header className="sticky top-0 z-40 bg-white/80 dark:bg-[#09090B]/80 backdrop-blur-md border-b border-slate-200 dark:border-white/[0.08] transition-colors">
         <div className="max-w-7xl mx-auto px-6 lg:px-12 h-16 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5 group">
-            <div className="w-8 h-8 rounded-lg bg-[slate-900] dark:bg-white flex items-center justify-center text-white dark:text-[slate-900] shadow-xs group-hover:scale-105 transition-transform">
+            <div className="w-8 h-8 rounded-lg bg-slate-900 dark:bg-white flex items-center justify-center text-white dark:text-slate-900 shadow-xs group-hover:scale-105 transition-transform">
               <Sparkles className="w-4 h-4" />
             </div>
-            <span className="text-lg font-bold tracking-tight text-[slate-900] dark:text-white">FlowPilot</span>
+            <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">FlowPilot</span>
           </Link>
 
           <div className="flex items-center gap-3">
@@ -77,10 +77,10 @@ export function IndustryExplorePage() {
             <ShieldCheck className="w-3.5 h-3.5" />
             MULTI-INDUSTRY INTERACTIVE WORKSPACE
           </span>
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-[slate-900] dark:text-white tracking-tight leading-tight">
+          <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
             Explore FlowPilot for your business
           </h1>
-          <p className="text-base sm:text-lg text-[slate-500] dark:text-[#A1A1AA] leading-relaxed">
+          <p className="text-base sm:text-lg text-slate-500 dark:text-[#A1A1AA] leading-relaxed">
             See how FlowPilot understands customer conversations, identifies opportunities, and helps businesses convert more leads across different industries.
           </p>
         </div>
@@ -94,17 +94,17 @@ export function IndustryExplorePage() {
         </div>
 
         {/* Informative Note */}
-        <div className="p-6 rounded-2xl bg-white dark:bg-[#0F0F16] border border-[slate-200] dark:border-[white/[0.08]] shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="p-6 rounded-2xl bg-white dark:bg-[#0F0F16] border border-slate-200 dark:border-white/0.08 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h4 className="text-sm font-bold text-[slate-900] dark:text-white">
+            <h4 className="text-sm font-bold text-slate-900 dark:text-white">
               Looking for a custom business workflow?
             </h4>
-            <p className="text-xs text-[slate-500] dark:text-[#A1A1AA] mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-[#A1A1AA] mt-0.5">
               FlowPilot dynamically adapts terminology, pipeline stages, custom fields, and AI response parameters to match any appointment, reservation, or quote-driven business.
             </p>
           </div>
           <Link to="/signup" className="shrink-0">
-            <Button variant="outline" size="sm" className="text-xs border-[slate-200] dark:border-[white/[0.08]]">
+            <Button variant="outline" size="sm" className="text-xs border-slate-200 dark:border-white/0.08">
               Start Free Trial →
             </Button>
           </Link>

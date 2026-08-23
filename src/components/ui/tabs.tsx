@@ -40,7 +40,7 @@ export function TabsList({ className, children }: { className?: string; children
   return (
     <div
       className={cn(
-        'inline-flex items-center gap-1 p-1 bg-[#0C0C12] dark:bg-[#1A1A1E] rounded-xl border border-[slate-200] dark:border-[white/[0.08]] text-[slate-500] dark:text-[#A1A1AA]',
+        'inline-flex items-center gap-1 p-1 bg-slate-100 dark:bg-white/[0.06] rounded-xl border border-slate-200 dark:border-white/[0.08] text-slate-500 dark:text-slate-400',
         className
       )}
     >
@@ -72,8 +72,8 @@ export function TabsTrigger({
       className={cn(
         'inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-all',
         isActive
-          ? 'bg-white dark:bg-[#0F0F16] text-[slate-900] dark:text-white shadow-2xs font-semibold'
-          : 'text-[slate-500] dark:text-[#A1A1AA] hover:text-[slate-900] dark:hover:text-white hover:bg-slate-200/40 dark:hover:bg-slate-800/50',
+          ? 'bg-white dark:bg-[#0F0F16] text-slate-900 dark:text-white shadow-2xs font-bold'
+          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/[0.04]',
         className
       )}
     >

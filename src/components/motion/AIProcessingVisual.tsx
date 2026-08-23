@@ -46,14 +46,14 @@ export function AIProcessingVisual({
   return (
     <div
       className={cn(
-        'p-5 rounded-2xl bg-[slate-900] dark:bg-[#0F0F16] text-white border border-[white/[0.08]] shadow-xl text-xs space-y-3',
+        'p-5 rounded-2xl bg-slate-900 dark:bg-[#0F0F16] text-white border border-slate-800 dark:border-white/[0.08] shadow-xl text-xs space-y-3',
         className
       )}
     >
-      <div className="flex items-center justify-between border-b border-[white/[0.08]] pb-2.5">
+      <div className="flex items-center justify-between border-b border-slate-800 dark:border-white/[0.08] pb-2.5">
         <div className="flex items-center gap-2">
           <div className="w-2 h-2 rounded-full bg-brand-500 animate-pulse" />
-          <span className="font-mono text-[10px] uppercase tracking-wider text-[#A1A1AA]">
+          <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400 dark:text-slate-500">
             {isDone ? 'ANALYSIS COMPLETE' : 'ANALYZING CONVERSATION'}
           </span>
         </div>
@@ -79,7 +79,7 @@ export function AIProcessingVisual({
                   ? 'text-emerald-400'
                   : isCurrent
                   ? 'text-white font-medium'
-                  : 'text-[slate-500]'
+                  : 'text-slate-500'
               )}
             >
               <div
@@ -89,7 +89,7 @@ export function AIProcessingVisual({
                     ? 'bg-emerald-500/20 border-emerald-500/60 text-emerald-400'
                     : isCurrent
                     ? 'border-brand-500 text-brand-400 animate-spin'
-                    : 'border-[white/[0.08]] text-transparent'
+                    : 'border-slate-700 dark:border-white/10 text-transparent'
                 )}
               >
                 {isCompleted ? <Check className="w-2.5 h-2.5" /> : '•'}

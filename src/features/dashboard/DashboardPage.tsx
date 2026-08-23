@@ -28,6 +28,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { useDataStore } from "@/stores/useDataStore";
+import { useThemeStore } from "@/stores/useThemeStore";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -37,6 +38,7 @@ import type { Lead } from "@/types";
 
 export function DashboardPage() {
   const navigate = useNavigate();
+  const { isDark } = useThemeStore();
   const {
     industry,
     organization,
@@ -310,10 +312,15 @@ export function DashboardPage() {
                 <YAxis stroke="#64748B" fontSize={10} tickLine={false} axisLine={false} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "#0F0F16",
-                    borderColor: "rgba(255,255,255,0.1)",
+                    backgroundColor: isDark ? "#0F0F16" : "#FFFFFF",
+                    borderColor: isDark ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.1)",
                     borderRadius: "12px",
+                    color: isDark ? "#FFFFFF" : "#0F172A",
+                    boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
                     fontSize: "11px",
+                  }}
+                  itemStyle={{
+                    color: isDark ? "#FFFFFF" : "#0F172A",
                   }}
                   formatter={(val: number) => [formatCurrencyINR(val), "Revenue"]}
                 />

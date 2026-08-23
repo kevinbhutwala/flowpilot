@@ -82,15 +82,15 @@ export function RevenueRecoveryPage() {
   return (
     <div className="space-y-8 max-w-7xl mx-auto py-2 animate-in fade-in duration-150 text-xs select-none">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[slate-200] dark:border-[white/[0.08]] pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-white/0.08 pb-5">
         <div>
-          <span className="text-xs font-mono uppercase tracking-widest text-[slate-500] dark:text-[#A1A1AA]">
+          <span className="text-xs font-mono uppercase tracking-widest text-slate-500 dark:text-[#A1A1AA]">
             {"REVENUE INTELLIGENCE • " + industry.name.toUpperCase()}
           </span>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[slate-900] dark:text-white tracking-tight mt-1">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1">
             Revenue Opportunities
           </h1>
-          <p className="text-xs sm:text-sm text-[slate-500] dark:text-[#A1A1AA] mt-0.5">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-[#A1A1AA] mt-0.5">
             Potential business currently sitting in your customer conversations.
           </p>
         </div>
@@ -105,27 +105,27 @@ export function RevenueRecoveryPage() {
       {/* Hero Revenue Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* At Risk Card */}
-        <div className="p-5 rounded-2xl bg-white dark:bg-[#0F0F16] border border-[slate-200] dark:border-[white/[0.08]] shadow-xs space-y-2 relative overflow-hidden">
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#0F0F16] border border-slate-200 dark:border-white/0.08 shadow-xs space-y-2 relative overflow-hidden">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-[slate-500] uppercase tracking-wider">
+            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
               Potential Revenue at Risk
             </span>
             <AlertTriangle className="w-4 h-4 text-amber-500" />
           </div>
 
-          <div className="text-3xl font-black text-[slate-900] dark:text-white tracking-tight">
+          <div className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
             {formatCurrencyINR(totalAtRisk)}
           </div>
 
-          <p className="text-[11px] text-[slate-500]">
+          <p className="text-[11px] text-slate-500">
             Identified across <strong>{atRiskOpportunities.length} high-intent inquiries</strong> waiting for a response or follow-up.
           </p>
         </div>
 
         {/* Recovered Card */}
-        <div className="p-5 rounded-2xl bg-white dark:bg-[#0F0F16] border border-[slate-200] dark:border-[white/[0.08]] shadow-xs space-y-2 relative overflow-hidden">
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#0F0F16] border border-slate-200 dark:border-white/0.08 shadow-xs space-y-2 relative overflow-hidden">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-[slate-500] uppercase tracking-wider">
+            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
               Estimated Revenue Recovered
             </span>
             <TrendingUp className="w-4 h-4 text-emerald-500" />
@@ -135,15 +135,15 @@ export function RevenueRecoveryPage() {
             {formatCurrencyINR(recoveredRevenueTotal)}
           </div>
 
-          <p className="text-[11px] text-[slate-500]">
+          <p className="text-[11px] text-slate-500">
             Directly saved from automated staff follow-up approvals and re-engagement.
           </p>
         </div>
 
         {/* Pipeline Potential */}
-        <div className="p-5 rounded-2xl bg-white dark:bg-[#0F0F16] border border-[slate-200] dark:border-[white/[0.08]] shadow-xs space-y-2 relative overflow-hidden">
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#0F0F16] border border-slate-200 dark:border-white/0.08 shadow-xs space-y-2 relative overflow-hidden">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-[slate-500] uppercase tracking-wider">
+            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
               Operations Health
             </span>
             <ShieldCheck className="w-4 h-4 text-brand-500" />
@@ -153,7 +153,7 @@ export function RevenueRecoveryPage() {
             82 / 100
           </div>
 
-          <p className="text-[11px] text-[slate-500]">
+          <p className="text-[11px] text-slate-500">
             High lead response latency; 0 medical or regulatory compliance violations.
           </p>
         </div>
@@ -163,18 +163,18 @@ export function RevenueRecoveryPage() {
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-bold text-[slate-900] dark:text-white uppercase tracking-wider">
+            <h2 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
               Where Is This Revenue Sitting?
             </h2>
-            <p className="text-[11px] text-[slate-500]">
+            <p className="text-[11px] text-slate-500">
               Every figure is tied to an authentic conversation thread and customer profile.
             </p>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#0F0F16] rounded-2xl border border-[slate-200] dark:border-[white/[0.08]] shadow-xs overflow-hidden">
+        <div className="bg-white dark:bg-[#0F0F16] rounded-2xl border border-slate-200 dark:border-white/0.08 shadow-xs overflow-hidden">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#0C0C12] dark:bg-[#1A1A1E] text-[slate-500] font-semibold border-b border-[slate-200] dark:border-[white/[0.08]]">
+            <thead className="bg-slate-50 dark:bg-[#1A1A1E] text-slate-600 dark:text-slate-400 font-bold border-b border-slate-200 dark:border-white/[0.08]">
               <tr>
                 <th className="py-3 px-4">{terminology.customer}</th>
                 <th className="py-3 px-3">Inquired Service / Requirement</th>
@@ -184,24 +184,24 @@ export function RevenueRecoveryPage() {
                 <th className="py-3 px-4 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[slate-200]/60 dark:divide-[white/[0.08]]">
+            <tbody className="divide-y divide-slate-100 dark:divide-white/[0.06]">
               {atRiskOpportunities.map((item, idx) => (
-                <tr key={idx} className="hover:bg-[#0C0C12]/80 dark:hover:bg-[#1A1A1E]/60 transition-colors">
-                  <td className="py-3.5 px-4 font-bold text-[slate-900] dark:text-white">
+                <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors">
+                  <td className="py-3.5 px-4 font-bold text-slate-900 dark:text-white">
                     {item.customer.name}
                   </td>
-                  <td className="py-3.5 px-3 text-[slate-500] dark:text-[#A1A1AA]">
+                  <td className="py-3.5 px-3 text-slate-500 dark:text-slate-400">
                     {item.lead.treatment_type || industry.services[0]?.name}
                   </td>
                   <td className="py-3.5 px-3">
-                    <span className="font-bold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950 px-2 py-0.5 rounded border border-red-200 dark:border-red-900">
+                    <span className="font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 px-2 py-0.5 rounded border border-rose-200 dark:border-rose-900/60">
                       🔥 {item.score}
                     </span>
                   </td>
                   <td className="py-3.5 px-3 font-bold text-emerald-600 dark:text-emerald-400">
                     {formatCurrencyINR(item.value)}
                   </td>
-                  <td className="py-3.5 px-3 text-[11px] text-[slate-500]">
+                  <td className="py-3.5 px-3 text-[11px] text-slate-500 dark:text-slate-400">
                     {item.reason}
                   </td>
                   <td className="py-3.5 px-4 text-right">
@@ -222,22 +222,22 @@ export function RevenueRecoveryPage() {
       </div>
 
       {/* Interactive Business ROI Calculator */}
-      <div className="p-6 rounded-2xl bg-white dark:bg-[#0F0F16] border border-[slate-200] dark:border-[white/[0.08]] shadow-xs space-y-5">
+      <div className="p-6 rounded-2xl bg-white dark:bg-[#0F0F16] border border-slate-200 dark:border-white/0.08 shadow-xs space-y-5">
         <div>
-          <span className="text-xs font-mono uppercase tracking-widest text-[slate-500] block">
+          <span className="text-xs font-mono uppercase tracking-widest text-slate-500 block">
             BUSINESS IMPACT ESTIMATOR
           </span>
-          <h2 className="text-base font-bold text-[slate-900] dark:text-white mt-0.5">
+          <h2 className="text-base font-bold text-slate-900 dark:text-white mt-0.5">
             What is FlowPilot worth to {organization.name}?
           </h2>
-          <p className="text-xs text-[slate-500] mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5">
             Adjust your monthly numbers to project recoverable revenue from silent inquiry drop-offs.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-[slate-900] dark:text-white">
+            <label className="text-[11px] font-bold text-slate-900 dark:text-white">
               Monthly Inquiries
             </label>
             <Input
@@ -249,7 +249,7 @@ export function RevenueRecoveryPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-[slate-900] dark:text-white">
+            <label className="text-[11px] font-bold text-slate-900 dark:text-white">
               Avg. {terminology.valueLabel} (INR)
             </label>
             <Input
@@ -261,7 +261,7 @@ export function RevenueRecoveryPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-[slate-900] dark:text-white">
+            <label className="text-[11px] font-bold text-slate-900 dark:text-white">
               Current Conversion Rate (%)
             </label>
             <Input
@@ -281,7 +281,7 @@ export function RevenueRecoveryPage() {
             <span className="text-2xl font-black text-brand-600 dark:text-brand-400">
               +{formatCurrencyINR(estimatedRecoverableRevenue)} / month
             </span>
-            <span className="text-[10px] text-[slate-500] block mt-0.5">
+            <span className="text-[10px] text-slate-500 block mt-0.5">
               Based on converting ~{estimatedRecoverableInquiries} additional inquiries with prompt AI response drafts & follow-ups.
             </span>
           </div>

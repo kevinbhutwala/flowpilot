@@ -34,13 +34,13 @@ export function KeyboardShortcutsModal({ isOpen, onClose }: KeyboardShortcutsMod
         {shortcuts.map((sc, idx) => (
           <div
             key={idx}
-            className="flex items-center justify-between p-2.5 rounded-xl bg-[#0C0C12] dark:bg-[#1A1A1E] border border-[slate-200] dark:border-[white/[0.08]]"
+            className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08]"
           >
-            <div className="flex items-center gap-2.5 text-[slate-900] dark:text-white font-medium">
+            <div className="flex items-center gap-2.5 text-slate-800 dark:text-slate-200 font-medium">
               <sc.icon className="w-3.5 h-3.5 text-brand-500" />
               <span>{sc.desc}</span>
             </div>
-            <kbd className="px-2 py-1 rounded bg-white dark:bg-[#0F0F16] border border-[slate-200] dark:border-[white/[0.08]] font-mono text-[11px] font-bold text-[slate-900] dark:text-white shadow-2xs">
+            <kbd className="px-2 py-1 rounded bg-white dark:bg-[#1A1A1E] border border-slate-200 dark:border-white/10 font-mono text-[11px] font-bold text-slate-800 dark:text-slate-200 shadow-2xs">
               {sc.key}
             </kbd>
           </div>

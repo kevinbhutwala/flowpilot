@@ -52,20 +52,20 @@ export function DemoWalkthroughTour() {
   if (!isVisible) return null;
 
   return (
-    <div className="fixed bottom-5 right-5 z-40 max-w-sm w-full bg-white dark:bg-[#0F0F16] rounded-2xl border border-[slate-200] dark:border-[white/[0.08]] shadow-xl p-4 animate-in slide-in-from-bottom-5 duration-200 select-none">
-      <div className="flex items-center justify-between border-b border-[slate-200] dark:border-[white/[0.08]] pb-2.5">
+    <div className="fixed bottom-5 right-5 z-40 max-w-sm w-full bg-white dark:bg-[#0F0F16] rounded-2xl border border-slate-200 dark:border-white/[0.08] shadow-xl p-4 animate-in slide-in-from-bottom-5 duration-200 select-none">
+      <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/[0.08] pb-2.5">
         <div className="flex items-center gap-2">
           <div className="w-5 h-5 rounded-md bg-brand-500 text-white flex items-center justify-center shadow-xs">
             <Sparkles className="w-3 h-3" />
           </div>
-          <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[slate-900] dark:text-white">
+          <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-900 dark:text-white">
             DEMO GUIDE ({currentStep}/3)
           </span>
         </div>
 
         <button
           onClick={() => setIsVisible(false)}
-          className="p-1 text-[slate-500] hover:text-[slate-900] dark:hover:text-white rounded-lg transition-colors"
+          className="p-1 text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg transition-colors"
           title="Dismiss guide"
         >
           <X className="w-3.5 h-3.5" />
@@ -76,16 +76,16 @@ export function DemoWalkthroughTour() {
         <span className="text-[10px] font-mono uppercase font-bold text-brand-600 dark:text-brand-400">
           {activeStep.tag}
         </span>
-        <h4 className="font-bold text-sm text-[slate-900] dark:text-white">{activeStep.title}</h4>
-        <p className="text-[11px] text-[slate-500] leading-relaxed">
+        <h4 className="font-bold text-sm text-slate-900 dark:text-white">{activeStep.title}</h4>
+        <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
           {activeStep.description}
         </p>
       </div>
 
-      <div className="flex items-center justify-between pt-2 border-t border-[slate-200]/60 dark:border-[white/[0.08]]">
+      <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-white/[0.08]">
         <button
           onClick={() => setCurrentStep((prev) => (prev > 1 ? prev - 1 : 3))}
-          className="text-[11px] text-[slate-500] hover:text-[slate-900] dark:hover:text-white font-medium"
+          className="text-[11px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium"
         >
           Previous
         </button>

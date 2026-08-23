@@ -45,25 +45,25 @@ export function PricingPage() {
 
       {/* Main Header */}
       <div className="py-16 max-w-5xl mx-auto px-4 text-center">
-        <span className="text-xs font-mono uppercase tracking-widest text-[slate-500] dark:text-[#A1A1AA] block mb-2">
+        <span className="text-xs font-mono uppercase tracking-widest text-slate-500 dark:text-[#A1A1AA] block mb-2">
           FAIR & TRANSPARENT PRICING
         </span>
-        <h1 className="text-4xl sm:text-5xl font-extrabold text-[slate-900] dark:text-white tracking-tight">
+        <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight">
           Invest in growth. Eliminate missed revenue.
         </h1>
-        <p className="mt-4 text-sm sm:text-base text-[slate-500] dark:text-[#A1A1AA] max-w-2xl mx-auto">
+        <p className="mt-4 text-sm sm:text-base text-slate-500 dark:text-[#A1A1AA] max-w-2xl mx-auto">
           Start with a 14-day free trial on any plan. Recover just one single high-ticket customer booking and FlowPilot pays for itself for an entire year.
         </p>
 
         {/* Monthly / Yearly Toggle */}
-        <div className="mt-8 inline-flex items-center gap-2 p-1 rounded-xl bg-[#EFEFEA] dark:bg-[#1A1A1E] border border-[slate-200] dark:border-[white/[0.08]]">
+        <div className="mt-8 inline-flex items-center gap-2 p-1 rounded-xl bg-[#EFEFEA] dark:bg-[#1A1A1E] border border-slate-200 dark:border-white/0.08">
           <button
             onClick={() => setBillingCycle('monthly')}
             className={cn(
               'px-4 py-1.5 text-xs font-bold rounded-lg transition-all',
               billingCycle === 'monthly'
-                ? 'bg-white dark:bg-[#0F0F16] text-[slate-900] dark:text-white shadow-2xs font-bold'
-                : 'text-[slate-500] hover:text-[slate-900] dark:hover:text-white'
+                ? 'bg-white dark:bg-[#0F0F16] text-slate-900 dark:text-white shadow-2xs font-bold'
+                : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
             )}
           >
             Monthly Billing
@@ -73,8 +73,8 @@ export function PricingPage() {
             className={cn(
               'px-4 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5',
               billingCycle === 'yearly'
-                ? 'bg-white dark:bg-[#0F0F16] text-[slate-900] dark:text-white shadow-2xs font-bold'
-                : 'text-[slate-500] hover:text-[slate-900] dark:hover:text-white'
+                ? 'bg-white dark:bg-[#0F0F16] text-slate-900 dark:text-white shadow-2xs font-bold'
+                : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
             )}
           >
             <span>Annual Billing</span>
@@ -106,18 +106,18 @@ export function PricingPage() {
 
               <div className="space-y-4">
                 <div>
-                  <h3 className="text-xl font-bold text-[slate-900] dark:text-white">{tier.name}</h3>
-                  <p className="text-xs text-[slate-500] dark:text-[#A1A1AA] mt-1">{tier.tagline}</p>
+                  <h3 className="text-xl font-bold text-slate-900 dark:text-white">{tier.name}</h3>
+                  <p className="text-xs text-slate-500 dark:text-[#A1A1AA] mt-1">{tier.tagline}</p>
                 </div>
 
                 <div className="flex items-baseline gap-1">
-                  <span className="text-3xl font-black text-[slate-900] dark:text-white">{formatCurrencyINR(price)}</span>
-                  <span className="text-xs text-[slate-500] font-medium">/ month</span>
+                  <span className="text-3xl font-black text-slate-900 dark:text-white">{formatCurrencyINR(price)}</span>
+                  <span className="text-xs text-slate-500 font-medium">/ month</span>
                 </div>
 
-                <div className="space-y-2.5 pt-4 border-t border-[slate-200] dark:border-[white/[0.08]] text-xs">
+                <div className="space-y-2.5 pt-4 border-t border-slate-200 dark:border-white/0.08 text-xs">
                   {tier.features.map((feat, idx) => (
-                    <div key={idx} className="flex items-start gap-2 text-[slate-900] dark:text-slate-300">
+                    <div key={idx} className="flex items-start gap-2 text-slate-900 dark:text-slate-300">
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                       <span>{feat}</span>
                     </div>
@@ -142,10 +142,10 @@ export function PricingPage() {
       {/* WITHOUT VS WITH FLOWPILOT COMPARISON */}
       <div className="max-w-5xl mx-auto px-4 pb-16">
         <div className="text-center mb-8">
-          <span className="text-xs font-mono uppercase tracking-widest text-[slate-500] dark:text-[#A1A1AA] block mb-1">
+          <span className="text-xs font-mono uppercase tracking-widest text-slate-500 dark:text-[#A1A1AA] block mb-1">
             WHY IT IS WORTH IT
           </span>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-[slate-900] dark:text-white tracking-tight">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
             The difference FlowPilot makes every day
           </h2>
         </div>
@@ -205,7 +205,7 @@ export function PricingPage() {
 
       {/* ROI CALCULATOR SECTION */}
       <div className="max-w-4xl mx-auto px-4 pb-20">
-        <Card className="p-6 sm:p-8 bg-[slate-900] dark:bg-[#0F0F16] text-white shadow-float border-[white/[0.08]]">
+        <Card className="p-6 sm:p-8 bg-slate-900 dark:bg-[#0F0F16] text-white shadow-float border-white/0.08">
           <div className="flex items-center gap-2.5 text-brand-400 font-bold text-xs uppercase tracking-wider mb-2">
             <Calculator className="w-4 h-4" />
             <span>Interactive Clinic ROI Estimator</span>

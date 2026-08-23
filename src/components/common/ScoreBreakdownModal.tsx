@@ -94,7 +94,7 @@ export function ScoreBreakdownModal({ lead, isOpen, onClose }: ScoreBreakdownMod
     >
       <div className="space-y-6 text-xs">
         {/* Top Summary Banner */}
-        <div className="p-4 rounded-2xl bg-[slate-900] dark:bg-[#1A1A1E] text-white flex items-center justify-between">
+        <div className="p-4 rounded-2xl bg-gradient-to-r from-brand-600 to-indigo-600 dark:from-[#1A1A1E] dark:to-[#252530] text-white flex items-center justify-between shadow-card">
           <div>
             <div className="flex items-center gap-2">
               <span className="text-2xl">{scoreDetails.emoji}</span>
@@ -105,7 +105,7 @@ export function ScoreBreakdownModal({ lead, isOpen, onClose }: ScoreBreakdownMod
                     {scoreDetails.label.toUpperCase()}
                   </Badge>
                 </div>
-                <p className="text-[11px] text-[#A1A1AA] mt-0.5">
+                <p className="text-[11px] text-white/80 mt-0.5">
                   Est. {terminology.valueLabel}: <strong>{formatCurrencyINR(lead.estimated_value)}</strong>
                 </p>
               </div>
@@ -113,32 +113,32 @@ export function ScoreBreakdownModal({ lead, isOpen, onClose }: ScoreBreakdownMod
           </div>
 
           <div className="text-right">
-            <span className="text-[10px] uppercase font-mono text-[#A1A1AA] block">Conversion Odds</span>
-            <span className="text-sm font-bold text-emerald-400">{lead.probability}%</span>
+            <span className="text-[10px] uppercase font-mono text-white/70 block">Conversion Odds</span>
+            <span className="text-sm font-bold text-emerald-300">{lead.probability}%</span>
           </div>
         </div>
 
         {/* 5 Factors Breakdown List */}
         <div className="space-y-3">
-          <span className="font-bold text-xs text-[slate-900] dark:text-white block">
+          <span className="font-bold text-xs text-slate-900 dark:text-white block">
             Multi-Factor Evaluation Weights
           </span>
           {factors.map((f, idx) => (
             <div
               key={idx}
-              className="p-3.5 rounded-2xl bg-[#0C0C12] dark:bg-[#1A1A1E] border border-[slate-200] dark:border-[white/[0.08]] space-y-2"
+              className="p-3.5 rounded-2xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] space-y-2"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <f.icon className="w-4 h-4 text-brand-500" />
-                  <span className="font-bold text-xs text-[slate-900] dark:text-white">{f.label}</span>
+                  <span className="font-bold text-xs text-slate-900 dark:text-white">{f.label}</span>
                 </div>
-                <span className="font-mono font-bold text-xs text-[slate-900] dark:text-white">
+                <span className="font-mono font-bold text-xs text-slate-900 dark:text-white">
                   {f.points} / {f.max} pts
                 </span>
               </div>
-              <p className="text-[11px] text-[slate-500]">{f.description}</p>
-              <div className="w-full bg-[slate-200] dark:bg-[white/[0.08]] h-1.5 rounded-full overflow-hidden">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">{f.description}</p>
+              <div className="w-full bg-slate-200 dark:bg-white/10 h-1.5 rounded-full overflow-hidden">
                 <div
                   className="bg-brand-500 h-full rounded-full transition-all"
                   style={{ width: `${(f.points / f.max) * 100}%` }}

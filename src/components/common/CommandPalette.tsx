@@ -88,29 +88,29 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
             onClick={() => setOpen(false)}
           />
 
-          <div className="relative w-full max-w-xl bg-white dark:bg-[#0F0F16] rounded-2xl shadow-2xl border border-[slate-200] dark:border-[white/[0.08]] overflow-hidden z-10 animate-in zoom-in-95 duration-150">
+          <div className="relative w-full max-w-xl bg-white dark:bg-[#0F0F16] rounded-2xl shadow-2xl border border-slate-200 dark:border-white/[0.08] overflow-hidden z-10 animate-in zoom-in-95 duration-150">
             {/* Search Input Bar */}
-            <div className="px-4 py-3.5 border-b border-[slate-200] dark:border-[white/[0.08]] flex items-center gap-3">
-              <Search className="w-5 h-5 text-[slate-500] shrink-0" />
+            <div className="px-4 py-3.5 border-b border-slate-200 dark:border-white/[0.08] flex items-center gap-3">
+              <Search className="w-5 h-5 text-slate-400 shrink-0" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search any patient name, phone, or command... (ESC to exit)"
-                className="w-full bg-transparent text-sm text-[slate-900] dark:text-white placeholder:text-[slate-500] focus:outline-none"
+                className="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none"
                 autoFocus
               />
-              <span className="text-[10px] font-semibold bg-[#0C0C12] dark:bg-[#1A1A1E] text-[slate-500] px-2 py-0.5 rounded border border-[slate-200] dark:border-[white/[0.08]]">
+              <span className="text-[10px] font-semibold bg-slate-100 dark:bg-white/[0.08] text-slate-500 dark:text-slate-400 px-2 py-0.5 rounded border border-slate-200 dark:border-white/[0.08]">
                 ESC
               </span>
             </div>
 
             {/* Results Scrollable */}
-            <div className="max-h-96 overflow-y-auto p-2 text-xs divide-y divide-[slate-200]/60 dark:divide-[white/[0.08]]">
+            <div className="max-h-96 overflow-y-auto p-2 text-xs divide-y divide-slate-100 dark:divide-white/[0.08]">
               {/* Patient Jump & Start Chat */}
               {matchingCustomers.length > 0 && (
                 <div className="pb-2">
-                  <span className="px-3 py-1.5 text-[10px] font-mono uppercase tracking-widest text-[slate-500] dark:text-[#A1A1AA] block">
+                  <span className="px-3 py-1.5 text-[10px] font-mono uppercase tracking-widest text-slate-400 dark:text-slate-500 block">
                     Patients & Direct Chat ({matchingCustomers.length})
                   </span>
                   {matchingCustomers.map((cust) => {
@@ -126,20 +126,20 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
                             toast.success('Chat Opened', `Opened live conversation with ${cust.name}`);
                           })
                         }
-                        className="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-[#0C0C12] dark:hover:bg-[#1A1A1E] transition-colors text-slate-700 dark:text-slate-300 group"
+                        className="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors text-slate-700 dark:text-slate-300 group"
                       >
                         <div className="flex items-center gap-2.5">
-                          <div className="w-7 h-7 rounded-full bg-indigo-50 dark:bg-indigo-950 text-brand-600 dark:text-brand-400 font-bold text-xs flex items-center justify-center">
+                          <div className="w-7 h-7 rounded-full bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 font-bold text-xs flex items-center justify-center">
                             {cust.name.charAt(0)}
                           </div>
                           <div className="text-left">
-                            <span className="font-bold text-[slate-900] dark:text-white">{cust.name}</span>
-                            <span className="text-[11px] text-[slate-500] ml-2">{cust.phone}</span>
+                            <span className="font-bold text-slate-900 dark:text-white">{cust.name}</span>
+                            <span className="text-[11px] text-slate-500 ml-2">{cust.phone}</span>
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
                           {lead && (
-                            <span className="text-[10px] font-bold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950 px-1.5 py-0.5 rounded border border-red-200 dark:border-red-900">
+                            <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-900/60">
                               🔥 {lead.score}
                             </span>
                           )}
@@ -155,7 +155,7 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
 
               {/* Navigation Items */}
               <div className="pt-2 pb-2">
-                <span className="px-3 py-1.5 text-[10px] font-mono uppercase tracking-widest text-[slate-500] dark:text-[#A1A1AA] block">
+                <span className="px-3 py-1.5 text-[10px] font-mono uppercase tracking-widest text-slate-400 dark:text-slate-500 block">
                   Quick Navigation
                 </span>
                 {matchingNavs.map((nav, i) => {
@@ -164,13 +164,13 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
                     <button
                       key={i}
                       onClick={() => runAction(() => navigate(nav.path))}
-                      className="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-[#0C0C12] dark:hover:bg-[#1A1A1E] transition-colors text-slate-700 dark:text-slate-300 group"
+                      className="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors text-slate-700 dark:text-slate-300 group"
                     >
                       <div className="flex items-center gap-2.5">
-                        <Icon className="w-4 h-4 text-[slate-500] group-hover:text-brand-500" />
+                        <Icon className="w-4 h-4 text-slate-400 group-hover:text-brand-500" />
                         <span className="font-medium">{nav.label}</span>
                       </div>
-                      <span className="text-[10px] text-[slate-500]">Go to page →</span>
+                      <span className="text-[10px] text-slate-400">Go to page →</span>
                     </button>
                   );
                 })}
@@ -178,7 +178,7 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
 
               {/* Quick Actions */}
               <div className="pt-2">
-                <span className="px-3 py-1.5 text-[10px] font-mono uppercase tracking-widest text-[slate-500] dark:text-[#A1A1AA] block">
+                <span className="px-3 py-1.5 text-[10px] font-mono uppercase tracking-widest text-slate-400 dark:text-slate-500 block">
                   Quick Actions
                 </span>
                 <button

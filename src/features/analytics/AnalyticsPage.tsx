@@ -50,15 +50,15 @@ export function AnalyticsPage() {
   return (
     <div className="space-y-8 max-w-7xl mx-auto py-2 animate-in fade-in duration-150">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[slate-200] dark:border-[white/[0.08]] pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-white/0.08 pb-5">
         <div>
-          <span className="text-xs font-mono uppercase tracking-widest text-[slate-500] dark:text-[#A1A1AA]">
+          <span className="text-xs font-mono uppercase tracking-widest text-slate-500 dark:text-[#A1A1AA]">
             {"FINANCIAL INTELLIGENCE • " + industry.name.toUpperCase()}
           </span>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[slate-900] dark:text-white tracking-tight mt-1">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1">
             Revenue Recovery & Conversion Analytics
           </h1>
-          <p className="text-xs sm:text-sm text-[slate-500] dark:text-[#A1A1AA] mt-0.5">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-[#A1A1AA] mt-0.5">
             Quantified business impact from automated lead scoring and smart re-engagement.
           </p>
         </div>
@@ -78,9 +78,9 @@ export function AnalyticsPage() {
 
       {/* KPI Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-        <div className="p-6 rounded-2xl bg-white dark:bg-[#0F0F16] border border-[slate-200] dark:border-[white/[0.08]] shadow-xs space-y-1">
-          <span className="text-xs font-semibold text-[slate-500] uppercase">Pipeline Valuation</span>
-          <div className="text-3xl sm:text-4xl font-extrabold text-[slate-900] dark:text-white">
+        <div className="p-6 rounded-2xl bg-white dark:bg-[#0F0F16] border border-slate-200 dark:border-white/0.08 shadow-xs space-y-1">
+          <span className="text-xs font-semibold text-slate-500 uppercase">Pipeline Valuation</span>
+          <div className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">
             {formatCurrencyINR(seed.estimatedRevenue, true)}
           </div>
           <span className="text-[11px] text-brand-600 dark:text-brand-400 font-semibold block pt-1">
@@ -88,8 +88,8 @@ export function AnalyticsPage() {
           </span>
         </div>
 
-        <div className="p-6 rounded-2xl bg-white dark:bg-[#0F0F16] border border-[slate-200] dark:border-[white/[0.08]] shadow-xs space-y-1">
-          <span className="text-xs font-semibold text-[slate-500] uppercase">Recovered Revenue</span>
+        <div className="p-6 rounded-2xl bg-white dark:bg-[#0F0F16] border border-slate-200 dark:border-white/0.08 shadow-xs space-y-1">
+          <span className="text-xs font-semibold text-slate-500 uppercase">Recovered Revenue</span>
           <div className="text-3xl sm:text-4xl font-extrabold text-emerald-600 dark:text-emerald-400">
             {formatCurrencyINR(recoveredRevenueTotal, true)}
           </div>
@@ -98,20 +98,20 @@ export function AnalyticsPage() {
           </span>
         </div>
 
-        <div className="p-6 rounded-2xl bg-white dark:bg-[#0F0F16] border border-[slate-200] dark:border-[white/[0.08]] shadow-xs space-y-1">
-          <span className="text-xs font-semibold text-[slate-500] uppercase">Conversion Velocity</span>
+        <div className="p-6 rounded-2xl bg-white dark:bg-[#0F0F16] border border-slate-200 dark:border-white/0.08 shadow-xs space-y-1">
+          <span className="text-xs font-semibold text-slate-500 uppercase">Conversion Velocity</span>
           <div className="text-3xl sm:text-4xl font-extrabold text-indigo-600 dark:text-indigo-400">
             42.8%
           </div>
-          <span className="text-[11px] text-[slate-500] font-semibold block pt-1">
+          <span className="text-[11px] text-slate-500 font-semibold block pt-1">
             {"Lead to " + terminology.conversion.toLowerCase() + " rate"}
           </span>
         </div>
       </div>
 
       {/* Main Chart */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-[#0F0F16] border border-[slate-200] dark:border-[white/[0.08]] shadow-xs space-y-4">
-        <h3 className="text-base font-bold text-[slate-900] dark:text-white">
+      <div className="p-6 rounded-3xl bg-white dark:bg-[#0F0F16] border border-slate-200 dark:border-white/0.08 shadow-xs space-y-4">
+        <h3 className="text-base font-bold text-slate-900 dark:text-white">
           {"Monthly Revenue Trajectory (" + terminology.unit + ")"}
         </h3>
         <div className="h-72 w-full">

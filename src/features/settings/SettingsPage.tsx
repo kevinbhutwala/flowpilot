@@ -83,33 +83,33 @@ export function SettingsPage() {
   return (
     <div className="space-y-8 max-w-5xl mx-auto animate-in fade-in duration-200 text-xs">
       {/* Header */}
-      <div className="border-b border-[slate-200] dark:border-[white/[0.08]] pb-5">
-        <span className="text-xs font-mono uppercase tracking-widest text-[slate-500] dark:text-[#A1A1AA]">
+      <div className="border-b border-slate-200 dark:border-white/0.08 pb-5">
+        <span className="text-xs font-mono uppercase tracking-widest text-slate-500 dark:text-[#A1A1AA]">
           WORKSPACE SETTINGS • {industry.name.toUpperCase()}
         </span>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-[slate-900] dark:text-white tracking-tight mt-1">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1">
           Settings & Knowledge Configuration
         </h1>
-        <p className="text-xs sm:text-sm text-[slate-500] dark:text-[#A1A1AA] mt-0.5">
+        <p className="text-xs sm:text-sm text-slate-500 dark:text-[#A1A1AA] mt-0.5">
           Configure business details, catalog pricing, AI tone, and compliance guardrails.
         </p>
       </div>
 
       {/* Profile Settings */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-[#0F0F16] border border-[slate-200] dark:border-[white/[0.08]] shadow-xs space-y-4">
-        <h3 className="text-sm font-bold text-[slate-900] dark:text-white">Business Profile</h3>
+      <div className="p-6 rounded-3xl bg-white dark:bg-[#0F0F16] border border-slate-200 dark:border-white/0.08 shadow-xs space-y-4">
+        <h3 className="text-sm font-bold text-slate-900 dark:text-white">Business Profile</h3>
         <form onSubmit={handleSaveProfile} className="space-y-3.5">
           <div>
-            <label className="block font-bold text-[slate-900] dark:text-white mb-1">Business Name</label>
+            <label className="block font-bold text-slate-900 dark:text-white mb-1">Business Name</label>
             <Input value={bizName} onChange={(e) => setBizName(e.target.value)} className="h-9 text-xs" />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-bold text-[slate-900] dark:text-white mb-1">Phone</label>
+              <label className="block font-bold text-slate-900 dark:text-white mb-1">Phone</label>
               <Input value={bizPhone} onChange={(e) => setBizPhone(e.target.value)} className="h-9 text-xs" />
             </div>
             <div>
-              <label className="block font-bold text-[slate-900] dark:text-white mb-1">Email</label>
+              <label className="block font-bold text-slate-900 dark:text-white mb-1">Email</label>
               <Input value={bizEmail} onChange={(e) => setBizEmail(e.target.value)} className="h-9 text-xs" />
             </div>
           </div>
@@ -122,9 +122,9 @@ export function SettingsPage() {
       </div>
 
       {/* Services Catalog */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-[#0F0F16] border border-[slate-200] dark:border-[white/[0.08]] shadow-xs space-y-4">
+      <div className="p-6 rounded-3xl bg-white dark:bg-[#0F0F16] border border-slate-200 dark:border-white/0.08 shadow-xs space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold text-[slate-900] dark:text-white">
+          <h3 className="text-sm font-bold text-slate-900 dark:text-white">
             {terminology.servicesLabel} & Pricing Knowledge Base
           </h3>
           <Badge variant="brand" size="sm">
@@ -132,16 +132,16 @@ export function SettingsPage() {
           </Badge>
         </div>
 
-        <div className="divide-y divide-[slate-200] dark:divide-[white/[0.08]] border border-[slate-200] dark:border-[white/[0.08]] rounded-2xl overflow-hidden">
+        <div className="divide-y divide-slate-100 dark:divide-white/[0.06] border border-slate-200 dark:border-white/[0.08] rounded-2xl overflow-hidden">
           {customServices.map((srv) => (
-            <div key={srv.id} className="p-3.5 flex items-center justify-between hover:bg-[#0C0C12] dark:hover:bg-[#1A1A1E] transition-colors">
+            <div key={srv.id} className="p-3.5 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors">
               <div>
-                <span className="font-bold text-xs text-[slate-900] dark:text-white block">{srv.name}</span>
-                <span className="text-[10px] text-[slate-500]">{srv.category || "General"}</span>
+                <span className="font-bold text-xs text-slate-900 dark:text-white block">{srv.name}</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400">{srv.category || "General"}</span>
               </div>
               <div className="flex items-center gap-3">
-                <strong className="text-xs font-bold text-emerald-600">{formatCurrencyINR(srv.avgValue)}</strong>
-                <button onClick={() => handleRemoveService(srv.id)} className="text-red-500 hover:text-red-700 p-1">
+                <strong className="text-xs font-bold text-emerald-600 dark:text-emerald-400">{formatCurrencyINR(srv.avgValue)}</strong>
+                <button onClick={() => handleRemoveService(srv.id)} className="text-rose-500 hover:text-rose-700 p-1">
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
               </div>

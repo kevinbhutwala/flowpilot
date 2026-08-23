@@ -177,91 +177,159 @@ export class AIService {
     const lastMsgLower = lastMsg.toLowerCase();
     const bizName = preferences?.clinicName || industryConfig.businessName;
     const customerFirstName = customer.name.split(" ")[0];
+    const currentTone = preferences?.tone || "friendly";
 
     let suggestedReply = "";
     let contextExplanation = "";
     let recommendedAction: ReplyResult["recommendedAction"] = "send_reply";
 
+    const srv1 = industryConfig.services[0] || { name: "Consultation", avgValue: 10000 };
+    const srv2 = industryConfig.services[1] || { name: "Specialized Service", avgValue: 25000 };
+
+    // Tone prefix and closing styling
+    const getToneStyle = (mainBody: string, callToAction: string) => {
+      switch (currentTone) {
+        case "professional":
+          return `Dear ${customerFirstName}, thank you for contacting ${bizName}. ${mainBody} ${callToAction} Please let us know how you would like to proceed.`;
+        case "premium":
+          return `Dear ${customerFirstName}, we are pleased to welcome you to ${bizName}. ${mainBody} ${callToAction} Our concierge team is at your service.`;
+        case "casual":
+          return `Hey ${customerFirstName}! Thanks for checking out ${bizName}. ${mainBody} ${callToAction} Let us know what you think!`;
+        case "friendly":
+        default:
+          return `Hi ${customerFirstName}! Thank you for reaching out to ${bizName}. ${mainBody} ${callToAction} Looking forward to assisting you!`;
+      }
+    };
+
     // Industry-specific reply templates based on industry ID
     switch (industryConfig.id) {
       case "real-estate":
-        suggestedReply = `Hi ${customerFirstName}, thank you for your interest in ${bizName}! We have 3 BHK luxury sample residences ready for viewing in our Palm Beach project. Private viewing slots are open this Saturday at 2:00 PM and 4:30 PM with our senior project advisor. Would you like me to reserve a VIP site visit for you?`;
-        contextExplanation = "Buyer expressed interest in 3 BHK property. Provided concrete site visit slots and connected with project advisor.";
+        suggestedReply = getToneStyle(
+          `We have exclusive sample residences ready for viewing in our premium development. Our pricing for ${srv1.name} starts at ₹${srv1.avgValue.toLocaleString("en-IN")}.`,
+          `We have reserved private preview slots available this Saturday at 11:30 AM or 3:30 PM with our Senior Property Director. Shall I reserve a slot for you?`
+        );
+        contextExplanation = "Buyer expressed interest in property inventory. Provided concrete site visit slots and connected with senior advisor.";
         recommendedAction = "book_appointment";
         break;
 
       case "salons-beauty":
-        suggestedReply = `Hi ${customerFirstName}! We would love to make your experience special at ${bizName}. For bridal makeup and styling, Senior Artist Ruchi has consultation and shade-matching slots available this Saturday at 11:30 AM or 3:00 PM. Would either of these work for you?`;
-        contextExplanation = "Client inquired about salon styling & bridal package. Offered senior stylist time slots.";
+        suggestedReply = getToneStyle(
+          `For our ${srv1.name} and bespoke beauty packages, our senior styling director has exclusive consultation openings.`,
+          `We have appointment openings this Friday at 2:00 PM or Saturday at 11:30 AM. Would you like to confirm one of these?`
+        );
+        contextExplanation = "Client inquired about salon styling & package. Offered senior stylist time slots.";
         recommendedAction = "book_appointment";
         break;
 
       case "gyms-fitness":
-        suggestedReply = `Hi ${customerFirstName}! Welcome to ${bizName}. We have activated a complimentary 1-Day VIP Workout Pass + InBody Composition Scan for you. Would you like to drop in today at 6:30 PM or tomorrow morning at 8:00 AM?`;
+        suggestedReply = getToneStyle(
+          `We have activated a complimentary 1-Day VIP Workout Pass + comprehensive Body Composition Scan for you.`,
+          `Would you like to drop in for your trial session today at 6:30 PM or tomorrow morning at 8:00 AM?`
+        );
         contextExplanation = "Prospect inquired about gym membership. Offered complimentary 1-Day VIP Pass to drive footfall.";
         recommendedAction = "book_appointment";
         break;
 
       case "car-dealerships":
-        suggestedReply = `Hi ${customerFirstName}! Thank you for reaching out to ${bizName}. We have our flagship SUV available for a test drive at our showroom or directly at your doorstep tomorrow at 11:30 AM or 3:30 PM. Which location is more convenient for you?`;
+        suggestedReply = getToneStyle(
+          `We have our latest model available for an executive test drive at our showroom or directly at your doorstep.`,
+          `We have open test-drive windows tomorrow at 11:00 AM or 3:30 PM. Which location is more convenient for you?`
+        );
         contextExplanation = "Buyer inquired about vehicle pricing & test drive. Offered doorstep test drive slots.";
         recommendedAction = "book_appointment";
         break;
 
       case "photographers":
-        suggestedReply = `Hi ${customerFirstName}! Congratulations on your upcoming wedding! We would love to capture your celebration. Our creative director is available for a 15-minute video discovery call today at 4:00 PM or 6:30 PM to walk through custom cinematic packages and check your date. Shall I send an invite?`;
+        suggestedReply = getToneStyle(
+          `Congratulations on your upcoming event! We would love to capture your special celebration with our cinematic photography package (${srv1.name}).`,
+          `Our creative director has a brief 15-minute consultation slot open today at 4:30 PM or tomorrow at 11:00 AM to review moodboards and check date availability. Shall I send an invite?`
+        );
         contextExplanation = "Client inquiring for event photography package. Prompted quick discovery call to lock in the calendar date.";
         recommendedAction = "book_appointment";
         break;
 
       case "coaching-institutes":
-        suggestedReply = `Hi ${customerFirstName}! Thank you for reaching out to ${bizName}. We have reserved a free trial demo lecture seat for you this Saturday at 10:00 AM with our Senior Faculty, including study material. Would you like me to send your entry pass?`;
+        suggestedReply = getToneStyle(
+          `We have reserved a complimentary demo lecture seat for you with our Senior Faculty, complete with diagnostic study material.`,
+          `The next batch demo is scheduled for this Saturday at 10:00 AM. Would you like me to send your entry confirmation?`
+        );
         contextExplanation = "Student / Parent inquiring about course syllabus. Invited to free demo class to boost enrollment.";
         recommendedAction = "book_appointment";
         break;
 
       case "hotels-hospitality":
-        suggestedReply = `Hi ${customerFirstName}! We would be delighted to host you at ${bizName}. We currently have our Private Pool Villa available for your dates. Direct reservations include complimentary buffet breakfast and airport transfers. Would you like me to hold this villa for you?`;
+        suggestedReply = getToneStyle(
+          `We currently have our luxury private villa available for your requested dates. Direct bookings include complimentary breakfast and airport transfers.`,
+          `Would you like me to hold this reservation for you while you finalize your itinerary?`
+        );
         contextExplanation = "Guest inquiring for villa stay. Offered direct booking perks to convert before OTA channels.";
         recommendedAction = "book_appointment";
         break;
 
       case "home-services":
-        suggestedReply = `Hi ${customerFirstName}! Our certified lead technician is in your area today and has an open service slot between 2:00 PM and 4:00 PM. All repair visits come with our 30-day service warranty. Shall I confirm your technician dispatch?`;
+        suggestedReply = getToneStyle(
+          `Our certified lead technician is in your area today and all visits come backed by our 30-day service satisfaction guarantee.`,
+          `We have an open service arrival window between 2:00 PM and 4:00 PM today. Shall I confirm your technician dispatch?`
+        );
         contextExplanation = "Homeowner reported appliance issue. Offered same-day 2-hour technician visit.";
         recommendedAction = "book_appointment";
         break;
 
       case "ecommerce":
-        suggestedReply = `Hi ${customerFirstName}! Thanks for shopping with ${bizName}. Yes, we have express air shipping available to your pincode for delivery by tomorrow 3 PM. Would you like me to apply your 5% welcome discount to complete your checkout now?`;
+        suggestedReply = getToneStyle(
+          `Yes, we have express air dispatch available to your pincode for guaranteed delivery within 24 hours.`,
+          `Would you like me to apply an exclusive 5% welcome discount to complete your checkout right now?`
+        );
         contextExplanation = "Shopper asked about product delivery timeline. Offered express confirmation and checkout discount.";
         recommendedAction = "send_reply";
         break;
 
       case "agencies":
-        suggestedReply = `Hi ${customerFirstName}! We would love to collaborate on your project at ${bizName}. We have delivered similar web app MVPs in 8 weeks. Our Lead Architect has a 30-minute discovery slot open tomorrow at 3:30 PM. Would you like me to send a Google Meet invite?`;
+        suggestedReply = getToneStyle(
+          `We have delivered similar high-impact projects for industry leaders with proven measurable ROI.`,
+          `Our Technical Architect has a 30-minute discovery slot open tomorrow at 3:30 PM. Would you like to schedule a strategy call?`
+        );
         contextExplanation = "Client submitted project brief. Prompted 30-min discovery call with Lead Architect.";
         recommendedAction = "book_appointment";
         break;
 
       case "other-clinics":
-        suggestedReply = `Hi ${customerFirstName}, thank you for contacting ${bizName}! To ensure you receive appropriate care, our specialist doctor has consultation slots open this Friday at 11:00 AM or 4:30 PM. Would either of those work for you?`;
+        suggestedReply = getToneStyle(
+          `To ensure you receive appropriate clinical evaluation, our specialist physician has consultation openings available.`,
+          `We have slots open this Friday at 11:00 AM or 4:30 PM. Would either of those work for your schedule?`
+        );
         contextExplanation = "Patient inquired about doctor consultation. Followed clinical safety by routing to in-person consultation.";
         recommendedAction = "book_appointment";
         break;
 
       case "dental-clinics":
       default:
-        if (lastMsgLower.includes("whitening") || lastMsgLower.includes("yellow")) {
-          suggestedReply = `Hi ${customerFirstName}! Our Laser Teeth Whitening session typically takes about 60 minutes and delivers up to 6–8 shades brighter results safely. Packages start at ₹12,000 including a post-treatment sensitivity shield. We have consultation slots open this Saturday at 11:30 AM or 4:00 PM. Would either of those work for you?`;
+        if (lastMsgLower.includes("whitening") || lastMsgLower.includes("yellow") || lastMsgLower.includes("stain")) {
+          suggestedReply = getToneStyle(
+            `Our Laser Teeth Whitening session typically takes about 60 minutes and delivers up to 6–8 shades brighter results safely. Packages start at ₹${srv1.avgValue.toLocaleString("en-IN")} including post-treatment sensitivity protection.`,
+            `We have reserved consultation slots open this Saturday at 11:30 AM or 4:00 PM. Would either of those work for you?`
+          );
           contextExplanation = "Patient inquired about teeth whitening. Provided transparent pricing and offered Saturday slots.";
           recommendedAction = "book_appointment";
-        } else if (lastMsgLower.includes("pain") || lastMsgLower.includes("ache") || lastMsgLower.includes("root canal")) {
-          suggestedReply = `Hi ${customerFirstName}, we understand tooth pain can be very distressing! Dr. Mehta recommends an in-person clinical checkup and digital X-ray (₹800) to confirm if treatment is needed. We can fit you in today at 3:30 PM or 6:00 PM. Shall I reserve a slot for you?`;
+        } else if (lastMsgLower.includes("pain") || lastMsgLower.includes("ache") || lastMsgLower.includes("root canal") || lastMsgLower.includes("urgent")) {
+          suggestedReply = getToneStyle(
+            `We understand tooth pain can be very uncomfortable! Dr. Mehta recommends an in-person clinical checkup and digital X-ray (₹800) to diagnose the root cause accurately.`,
+            `We have reserved emergency relief openings today at 3:30 PM or 6:00 PM. Shall I lock in a slot for you?`
+          );
           contextExplanation = "Patient expressed dental pain. Followed medical safety rules and offered same-day relief.";
           recommendedAction = "book_appointment";
+        } else if (lastMsgLower.includes("aligner") || lastMsgLower.includes("brace") || lastMsgLower.includes("crooked")) {
+          suggestedReply = getToneStyle(
+            `Clear aligners offer a virtually invisible, comfortable way to straighten teeth with 3D digital simulation before you start. We offer 0% EMI financing plans.`,
+            `We have 3D scan and smile simulation slots open this Saturday at 12:00 PM or 4:30 PM. Would you like to reserve one?`
+          );
+          contextExplanation = "Patient inquired about clear aligners. Highlighted 3D simulation and flexible EMI options.";
+          recommendedAction = "book_appointment";
         } else {
-          suggestedReply = `Hi ${customerFirstName}, thank you for reaching out to ${bizName}! We would love to assist you. Our team is available for comprehensive consultations Monday through Saturday. Could you let us know what specific care or treatment you are looking for?`;
+          suggestedReply = getToneStyle(
+            `We would be delighted to assist you with comprehensive care and transparent pricing.`,
+            `Could you let us know what specific treatment or consultation you are looking for so we can guide you best?`
+          );
           contextExplanation = "General inquiry. Welcomed the customer warmly and prompted their specific goal.";
           recommendedAction = "send_reply";
         }
